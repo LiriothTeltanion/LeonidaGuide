@@ -2,6 +2,8 @@
 
 **[Read in English](https://liriothteltanion.github.io/LeonidaGuide/)**  ·  **[Leer en español](https://liriothteltanion.github.io/LeonidaGuide/es.html)**  ·  [Explore the map](https://liriothteltanion.github.io/LeonidaGuide/#3d)  ·  [Sources and credits](docs/CREDITS.md)
 
+**[Save mission progress across devices](https://leonida-guide.kevincusnir.chatgpt.site/#copia)** · [Guardar misiones en mi cuenta](https://leonida-guide.kevincusnir.chatgpt.site/es.html#copia)
+
 Pick up where you left off. Leonida pairs a mission journal with an interactive map. Mark one objective, switch languages, and the guide opens the same mission with your checkmark intact.
 
 [![Jason and Lucia overlooking the Keys, with the next objective and map controls](images/cover.jpg)](https://liriothteltanion.github.io/LeonidaGuide/)
@@ -18,6 +20,8 @@ Pick up where you left off. Leonida pairs a mission journal with an interactive 
 4. Open **Backup** before changing browsers. Export the JSON file and keep it private. It can include your own text.
 
 The Pages edition runs without sign-in. Progress is stored for this browser and site. Clearing browser data also clears the local journal. The guide never reads or modifies console saves. Optional **Online photos** requests images from external publishers.
+
+On the [hosted guide](https://leonida-guide.kevincusnir.chatgpt.site/), open **Backup** and select **Check my backup**. Sign in to save or restore mission checkmarks. Notes, map pins and decisions stay on your device. Each website has separate browser storage. To switch from Pages, export a JSON backup there and import it on the hosted guide.
 
 ### Inside the guide
 
