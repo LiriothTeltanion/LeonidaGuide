@@ -116,6 +116,8 @@
     return x;
   };
   const number = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, english ? ',' : '.');
+  const entryUnit = (n) => (n === 1 ? renderLabel(' ficha') : renderLabel(' fichas'));
+  const objectiveUnit = (n) => (n === 1 ? renderLabel(' objetivo') : renderLabel(' objetivos'));
   const fold = (t) => String(t).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
   const iso = () => new Date().toISOString(),
     str = (x) => typeof x === 'string',
@@ -695,6 +697,23 @@
     activeZone = '',
     candidateRows = [],
     dirty = false;
+  // Search can be reached before the chapter carousel. Neither the query nor
+  // a private note it may match belongs in the address bar or browser history.
+  function showResultsPane() {
+    if ($('workspace').classList.contains('showMap')) view(false);
+  }
+  function focusResult(index = 0) {
+    showResultsPane();
+    const rows = $('list').querySelectorAll('button.name');
+    const target = rows[Math.min(index, rows.length - 1)] || $('list').querySelector('button') || $('q');
+    target.focus({ preventScroll: true });
+    target.scrollIntoView({ block: 'center', inline: 'nearest' });
+  }
+  function focusQuery() {
+    showResultsPane();
+    $('q').focus({ preventScroll: true });
+    $('q').scrollIntoView({ block: 'center', inline: 'nearest' });
+  }
   function setup() {
     option($('kind'), '', renderLabel('Todos los tipos'));
     for (const k of [...new Set(all.map((x) => x.type))].sort((a, b) =>
@@ -729,7 +748,21 @@
       b.append(el('b', '', number(n)));
       $('layers').append(b);
     }
+    $('jumpSearch').onclick = focusQuery;
+    $('jumpResults').onclick = () => focusResult();
+    $('q').onkeydown = (event) => {
+      if (event.key !== 'Enter' || event.isComposing || event.repeat) return;
+      event.preventDefault();
+      focusResult();
+    };
+    $('list').addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !$('detail').open) {
+        event.preventDefault();
+        focusQuery();
+      }
+    });
     $('q').oninput = () => {
+      showResultsPane();
       limit = 28;
       draw();
     };
@@ -745,8 +778,10 @@
       $('filter').setAttribute('aria-expanded', String(!$('filters').hidden));
     };
     $('more').onclick = () => {
+      const previousCount = $('list').children.length;
       limit += 42;
       drawList();
+      focusResult(previousCount);
     };
     $('clear').onclick = () => reset();
     $('reset').onclick = (e) => {
@@ -766,7 +801,8 @@
       $('status').value = 'done';
       draw();
       view(false);
-      $('workspace').scrollIntoView();
+      $('heading').focus({ preventScroll: true });
+      $('heading').scrollIntoView({ block: 'start' });
     };
     $('offMap').onclick = () => selectZone('_none');
     $('resume').onclick = () => show(memory.last);
@@ -886,14 +922,28 @@
       : layer === 'all'
         ? renderLabel('Explorar fichas')
         : L[layer];
+    const completedMatches = matches.filter((x) => memory.records[x.id]?.status === 'done').length;
     $('summary').textContent =
       number(matches.length) +
-      renderLabel(' fichas · ') +
-      number(matches.filter((x) => memory.records[x.id]?.status === 'done').length) +
-      renderLabel(' completadas');
+      (matches.length === 1 ? renderLabel(' ficha · ') : renderLabel(' fichas · ')) +
+      number(completedMatches) +
+      (completedMatches === 1 ? renderLabel(' completada') : renderLabel(' completadas'));
     brief();
     drawList();
     drawMap();
+  }
+  function toggleFromList(event, id, delta, selector) {
+    const control = event.currentTarget;
+    const restore = document.activeElement === control;
+    const before = control.closest('article');
+    const index = Array.prototype.indexOf.call($('list').children, before);
+    patch(id, delta);
+    if (!restore || control.isConnected || $('detail').open) return;
+    // A completed or unstarred item can disappear under an active filter.
+    // Move to the next title in that case so a second press cannot mark a different item.
+    const same = Array.from($('list').querySelectorAll('.name')).find((button) => button.dataset.id === id);
+    if (same) same.closest('article').querySelector(selector).focus();
+    else focusResult(Math.max(index, 0));
   }
   function drawList() {
     const host = $('list');
@@ -908,7 +958,10 @@
       );
       host.append(
         p,
-        button(renderLabel('Explorar todo'), () => reset()),
+        button(renderLabel('Explorar todo'), () => {
+          reset();
+          focusResult();
+        }),
       );
       $('more').hidden = true;
       return;
@@ -937,8 +990,16 @@
             [r.due ? renderLabel('Volver · ') + dayText(r.due) : '', r.next].filter(Boolean).join(' · '),
           ),
         );
-      const star = button(r?.favorite ? '★' : '☆', () => patch(x.id, { favorite: !r?.favorite }), 'star'),
-        check = button(done ? '✓' : '○', () => patch(x.id, { status: done ? 'planned' : 'done' }), 'check');
+      const star = button(
+        r?.favorite ? '★' : '☆',
+        (event) => toggleFromList(event, x.id, { favorite: !r?.favorite }, '.star'),
+        'star',
+      );
+      const check = button(
+        done ? '✓' : '○',
+        (event) => toggleFromList(event, x.id, { status: done ? 'planned' : 'done' }, '.check'),
+        'check',
+      );
       star.setAttribute('aria-label', renderLabel('Favorita · ') + x.title);
       check.setAttribute('aria-label', renderLabel('Completar · ') + x.title);
       setState(star, r?.favorite);
@@ -1925,6 +1986,7 @@
         button(renderLabel('Mi historial'), () => timeline()),
       ),
     );
+    const logged = Object.values(memory.sessions).filter((s) => !s.archived && s.mode === 'played').length;
     host.append(
       el('h3', '', renderLabel('Tiempo anotado')),
       el(
@@ -1932,8 +1994,8 @@
         'example',
         $('time').textContent +
           ' · ' +
-          Object.values(memory.sessions).filter((s) => !s.archived && s.mode === 'played').length +
-          renderLabel(' sesiones registradas.'),
+          logged +
+          (logged === 1 ? renderLabel(' sesión registrada.') : renderLabel(' sesiones registradas.')),
       ),
       button(renderLabel('Abrir sesiones'), () => journal()),
     );
@@ -2011,7 +2073,9 @@
             .map(([k, v]) => (['due', 'date'].includes(k) ? dayText(v) : v))
             .filter(Boolean)
             .join(' · ');
-          if (!fold([title, e.label, body, e.at].join(' ')).includes(needle)) continue;
+          // Only the event label belongs to the UI. Session names and notes stay verbatim.
+          const eventLabel = e.label.split(' · ').map(renderLabel).join(' · ');
+          if (!fold([title, eventLabel, e.label, body, e.at].join(' ')).includes(needle)) continue;
           if (++found > limit) break;
           const row = el('div', 'paper'),
             when = new Date(e.at).toLocaleString(renderLabel('es-ES'), {
@@ -2021,7 +2085,7 @@
               hour: '2-digit',
               minute: '2-digit',
             });
-          row.append(el('small', '', when + ' · ' + e.label));
+          row.append(el('small', '', when + ' · ' + eventLabel));
           if (title) row.append(el('strong', '', title));
           if (body) row.append(el('p', '', body));
           const btn = actions();
@@ -2319,7 +2383,7 @@
             (s === 'plan' ? (x.due || 'z').localeCompare(y.due || 'z') : y.updated.localeCompare(x.updated))
           );
         });
-        if (found.length) target.append(el('h3', '', number(found.length) + renderLabel(' fichas')));
+        if (found.length) target.append(el('h3', '', number(found.length) + entryUnit(found.length)));
         let offset = 0;
         function batch() {
           for (const x of found.slice(offset, offset + 25)) {
@@ -2970,6 +3034,9 @@
       referenceFor(item, find(title));
       if (item.id === 'c:meditacion-001') referenceFor(item, find('Learn to Meditate Together'));
     } else if (item.type === 'intercambio') {
+      // Use the same bilingual landmarks in the main search and the map.
+      const clue = shelfClues.get(item.zone);
+      if (clue) item.terms += ' ' + fold(clue);
       // The lighthouse at Neptune Circle is on Vespucci Island. The atlas indexes the archipelago.
       const area = item.zone === 'vicedale|vespucci island' ? 'rialto islands' : item.zone.split('|')[1];
       if (area) referenceFor(item, spots.filter((p) => p[1] === 'book-swaps' && fold(p[5].split(',')[0]) === area));
@@ -6143,7 +6210,7 @@
     const bar = el('progress');
     bar.max = n;
     bar.value = r.checked.length;
-    bar.setAttribute('aria-label', r.checked.length + renderLabel(' de ') + n + renderLabel(' objetivos'));
+    bar.setAttribute('aria-label', r.checked.length + renderLabel(' de ') + n + objectiveUnit(n));
     cap.append(bar);
     b.append(pic, cap);
     return b;
@@ -6177,15 +6244,8 @@
     }
   }
   /* front page */
-  const FACE9 = {
-    [renderLabel('Prólogo')]: 'm1',
-    'Capítulo 1': 'm11',
-    'Capítulo 2': 'm54',
-    'Capítulo 3': 'm100',
-    'Capítulo 4': 'm139',
-    'Capítulo 5': 'm150',
-    [renderLabel('Secundaria')]: 'm157',
-  };
+  // Chapter numbers are shared between locales. Localized labels are for display.
+  const FACE9 = { 0: 'm1', 1: 'm11', 2: 'm54', 3: 'm100', 4: 'm139', 5: 'm150', side: 'm157' };
   function next9() {
     return (
       mList81.find(
@@ -6293,7 +6353,7 @@
           'chapter9',
         );
       b.append(
-        poster9(FACE9[k] || l[0].id),
+        poster9(FACE9[D.chapters[l[0].id] ?? 'side'] || l[0].id),
         el('span', 'ring9'),
         el('b', '', k === renderLabel('Secundaria') ? renderLabel('Secundarias') : k),
         el('small', '', d + ' / ' + l.length),
@@ -7863,8 +7923,9 @@
       deck.className = 'mounted83';
       count.className = 'frontCount83';
       perspective82.className = 'frontDepth83';
-      baseOnly.setAttribute('aria-label', renderLabel('Alternar puntos de portada'));
-      controls.children[2].setAttribute('aria-label', renderLabel('Encuadrar estado en portada'));
+      // The visible label changes with the layer. Preserve it as the spoken name, too.
+      baseOnly.title = renderLabel('Alternar puntos de portada');
+      controls.children[2].title = renderLabel('Encuadrar estado en portada');
       $('best83').onclick = () => chooseStyle83(true);
       $('all83').onclick = () => chooseStyle83(false);
       $('worldHome83').onclick = () => {
@@ -8011,7 +8072,8 @@
           r.checked.length +
             ' / ' +
             article.steps.length +
-            renderLabel(' objetivos  ·  ') +
+            objectiveUnit(article.steps.length) +
+            '  ·  ' +
             (chapter === 0
               ? renderLabel('Prólogo')
               : chapter
@@ -8256,11 +8318,13 @@
             .every((q) => x.terms.includes(q))
         );
       });
+      const objectiveCount = list.reduce((n, x) => n + (D.details[x.id]?.steps.length || 0), 0);
       count.textContent =
         list.length +
-        renderLabel(' fichas · ') +
-        list.reduce((n, x) => n + (D.details[x.id]?.steps.length || 0), 0) +
-        renderLabel(' objetivos');
+        entryUnit(list.length) +
+        ' · ' +
+        objectiveCount +
+        objectiveUnit(objectiveCount);
       if (!list.length)
         items.append(el('p', 'note', renderLabel('Prueba otra palabra o cambia el filtro de progreso.')));
       for (const x of list.slice(0, pageSize)) {
@@ -9170,10 +9234,10 @@
         input.inputMode = 'numeric';
         input.step = 1;
         if (max) input.max = max;
-        input.setAttribute('aria-label', renderLabel('Tu cifra · ') + name);
+        input.setAttribute('aria-label', label.textContent + ' · ' + name);
         label.append(input);
-        const sub = btn(cash ? '−1.000' : '−', () => set(values[key] - unit), 'counter'),
-          inc = btn(cash ? '+1.000' : '+', () => set(values[key] + unit), 'counter');
+        const sub = btn(cash ? '−' + number(unit) : '−', () => set(values[key] - unit), 'counter'),
+          inc = btn(cash ? '+' + number(unit) : '+', () => set(values[key] + unit), 'counter');
         sub.setAttribute('aria-label', renderLabel('Restar ') + number(unit) + ' · ' + name);
         inc.setAttribute('aria-label', renderLabel('Sumar ') + number(unit) + ' · ' + name);
         const goal = btn(renderLabel('Marcar objetivo'), () => set(target), 'goal');
@@ -9215,7 +9279,7 @@
             error.textContent =
               renderLabel('Usa un entero ') +
               (max ? renderLabel('entre 0 y ') + number(max) : renderLabel('igual o mayor que cero')) +
-              '. Se conserva la última cifra.';
+              renderLabel('. Se conserva la última cifra.');
             draw();
             return;
           }
@@ -10224,7 +10288,7 @@
         if (sharedMark82(p, !found81(p))) {
           render();
           refresh81();
-          const target = $('body').querySelector('[aria-label="Estado de la ficha"]');
+          const target = $('body').querySelector('select[aria-label="' + renderLabel('Estado de la ficha') + '"]');
           if (target) target.value = current(id).status;
         } else source.append(el('small', '', renderLabel('No se guardó el cambio.')));
       });
@@ -10373,7 +10437,7 @@
           el(
             'small',
             '',
-            a + '/' + list.length + renderLabel(' fichas · ') + b + '/' + t + renderLabel(' objetivos'),
+            a + '/' + list.length + entryUnit(list.length) + ' · ' + b + '/' + t + objectiveUnit(t),
           ),
         );
         const meter = el('progress');
@@ -11055,7 +11119,7 @@
         'p',
         'score82',
         measured.length +
-          renderLabel(' intentos  ·  ') +
+          (measured.length === 1 ? renderLabel(' intento  ·  ') : renderLabel(' intentos  ·  ')) +
           clean.length +
           renderLabel(' sin bajas  ·  ') +
           silent.length +
@@ -11105,7 +11169,9 @@
   }
   function summary82(t) {
     return (
-      (t.loss === null ? renderLabel('Bajas sin registrar') : t.loss + renderLabel(' bajas')) +
+      (t.loss === null
+        ? renderLabel('Bajas sin registrar')
+        : t.loss + (t.loss === 1 ? renderLabel(' baja') : renderLabel(' bajas'))) +
       ' · ' +
       (t.alert === 'quiet'
         ? renderLabel('Sin alerta')
@@ -11199,9 +11265,9 @@
               t.checked.length +
               '/' +
               a.steps.length +
-              renderLabel(' objetivos'),
+              objectiveUnit(a.steps.length),
           ),
-          el('p', '', t.decisions.join(' · ')),
+          el('p', '', t.decisions.map(renderLabel).join(' · ')),
           el('p', '', t.note),
         );
         const steps = el('ul');

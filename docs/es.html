@@ -21,6 +21,7 @@
 <body>
 <header>
  <div class="mast"><a href="#inicio" id="reset"><img src="icon.svg" alt="" width="32" height="32"><span>LEONIDA <b>VI</b><i class="v83">9.0</i></span></a>
+ <button type="button" id="jumpSearch" aria-controls="q"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.2" aria-hidden="true"><circle cx="10" cy="10" r="7"></circle><path d="m15 15 6 6"></path></svg>Buscar</button>
  <nav><a class="language-link" lang="en" hreflang="en" href="index.html">English</a><button id="evidence">Fuentes</button><button id="copy">Mi copia</button><button type="button" id="photoPermission" class="network" aria-pressed="false">Fotos en línea</button></nav></div>
  <div class="hero">
   <div><p class="eyebrow">GTA VI   /   Guía no oficial</p>
@@ -51,11 +52,13 @@
  <button id="create" class="cta">＋ Nueva ficha</button>
 </section>
 <div class="bar">
- <div class="search"><svg viewBox="0 0 24 24" width="20" aria-hidden="true"><circle cx="10" cy="10" r="7"></circle><path d="m15 15 6 6"></path></svg><input type="search" id="q" aria-label="Buscar en toda la guía" placeholder="Misión, zona, secreto o nota…" maxlength="180" autocomplete="off"></div>
+ <div class="search" role="search"><svg viewBox="0 0 24 24" width="20" aria-hidden="true"><circle cx="10" cy="10" r="7"></circle><path d="m15 15 6 6"></path></svg><input type="search" id="q" aria-controls="list" aria-describedby="queryHelp" enterkeyhint="go" aria-label="Buscar en toda la guía" placeholder="Buscar…" maxlength="180" autocomplete="off">
+   <button type="button" id="jumpResults" aria-controls="list" title="Ir a los resultados" aria-label="Ir a los resultados"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h9M4 10h7m-7 5h4m9-10v14m-4-4 4 4 4-4"></path></svg></button></div>
  <button id="filter" aria-expanded="false" aria-controls="filters">Filtros</button>
  <button id="clear">Limpiar</button>
  <button id="route">Mi ruta <b id="routeCount">0</b></button>
  <button id="notes">Cuaderno</button>
+ <div id="queryHelp"><span>Misión, zona, secreto o nota</span><span><kbd>Intro</kbd> primer resultado</span><span><kbd>Esc</kbd> volver a buscar</span></div>
 </div>
 <div id="filters" hidden="">
  <label>Seguimiento<select id="status"><option value="">Todos</option><option value="todo">Pendientes de terminar</option><option value="playing">En curso</option><option value="done">Completadas</option><option value="retry">Reintentar</option><option value="fav">Favoritas</option><option value="notes">Con notas</option><option value="mine">Mis fichas propias</option><option value="personal">Con mis datos</option><option value="steps">Con objetivos marcados</option><option value="priority">Prioridad</option><option value="agenda">Con siguiente paso</option><option value="pins">Mis marcadores</option><option value="unknown">Sin confirmar en la guía</option></select></label>
@@ -89,7 +92,7 @@
   <div class="mapFoot"><div id="zoneLegend">Pulsa un círculo para ver las fichas de la zona.</div><button id="offMap">Sin zona</button></div>
   <p class="provenance">Dibujo de la guía 5.2. Cada círculo agrupa fichas por zona aproximada. Sin GPS ni conexión con la consola.</p></details>
  </section>
- <section id="cards" class="frost"><div class="headrow"><div><h2 id="heading">Explorar fichas</h2><p role="status" id="summary"></p></div><button id="resume" hidden="">Continuar</button></div>
+ <section id="cards" class="frost"><div class="headrow"><div><h2 id="heading" tabindex="-1">Explorar fichas</h2><p role="status" id="summary"></p></div><button id="resume" hidden="">Continuar</button></div>
  <div id="choice" hidden=""></div>
  <div id="list"></div><button id="more" hidden="">Ver más</button></section>
 </div>

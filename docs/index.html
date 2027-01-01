@@ -22,6 +22,7 @@
 <body>
 <header>
  <div class="mast"><a href="#inicio" id="reset"><img src="icon.svg" alt="" width="32" height="32"><span>LEONIDA <b>VI</b><i class="v83">9.0</i></span></a>
+ <button type="button" id="jumpSearch" aria-controls="q"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.2" aria-hidden="true"><circle cx="10" cy="10" r="7"></circle><path d="m15 15 6 6"></path></svg>Search</button>
  <nav><a class="language-link" lang="es" hreflang="es" href="es.html">Español</a><button id="evidence">Sources</button><button id="copy">Backup</button><button type="button" id="photoPermission" class="network" aria-pressed="false">Online photos</button></nav></div>
  <div class="hero">
   <div><p class="eyebrow">GTA VI &nbsp; / &nbsp; Unofficial field guide</p>
@@ -38,7 +39,7 @@
 </section>
 <nav class="quick83" aria-label="Visual guide"><button id="roll83">Photos for all 200 missions</button><button id="map3d83">3D map</button></nav>
 <div class="rail82"><button class="glass82" id="trail82">Continue mission ›</button><button id="train82">Stealth academy</button><button class="glass82" id="pins82">Map index</button></div>
-<section class="pier81" aria-label="My progress">
+<section class="pier81" aria-label="Adventure and decisions">
 <button id="adventure81" type="button"><span><b>My adventure</b><small id="logCount81">On the map and in missions</small></span></button>
 <button id="forks81" type="button">My decisions</button>
 <button id="quests81" type="button">By chapter</button>
@@ -52,11 +53,13 @@
  <button id="create" class="cta">＋ New entry</button>
 </section>
 <div class="bar">
- <div class="search"><svg viewBox="0 0 24 24" width="20" aria-hidden="true"><circle cx="10" cy="10" r="7"></circle><path d="m15 15 6 6"></path></svg><input type="search" id="q" aria-label="Search the entire guide" placeholder="Mission, area, secret or note…" maxlength="180" autocomplete="off"></div>
+ <div class="search" role="search"><svg viewBox="0 0 24 24" width="20" aria-hidden="true"><circle cx="10" cy="10" r="7"></circle><path d="m15 15 6 6"></path></svg><input type="search" id="q" aria-controls="list" aria-describedby="queryHelp" enterkeyhint="go" aria-label="Search the entire guide" placeholder="Search…" maxlength="180" autocomplete="off">
+   <button type="button" id="jumpResults" aria-controls="list" title="Go to results" aria-label="Go to results"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h9M4 10h7m-7 5h4m9-10v14m-4-4 4 4 4-4"></path></svg></button></div>
  <button id="filter" aria-expanded="false" aria-controls="filters">Filters</button>
  <button id="clear">Clear</button>
  <button id="route">My route <b id="routeCount">0</b></button>
  <button id="notes">Journal</button>
+ <div id="queryHelp"><span>Mission, area, secret or note</span><span><kbd>Enter</kbd> first result</span><span><kbd>Esc</kbd> back to search</span></div>
 </div>
 <div id="filters" hidden="">
  <label>Progress<select id="status"><option value="">All</option><option value="todo">Unfinished</option><option value="playing">In progress</option><option value="done">Completed</option><option value="retry">Retry</option><option value="fav">Favorites</option><option value="notes">With notes</option><option value="mine">Custom entries</option><option value="personal">With my data</option><option value="steps">Objectives checked</option><option value="priority">Priority</option><option value="agenda">With next step</option><option value="pins">My pins</option><option value="unknown">Unverified in guide</option></select></label>
@@ -90,7 +93,7 @@
   <div class="mapFoot"><div id="zoneLegend">Select a circle to see entries in this area.</div><button id="offMap">No area</button></div>
   <p class="provenance">From the 5.2 guide. Circles group entries by approximate area. No GPS or console connection.</p></details>
  </section>
- <section id="cards" class="frost"><div class="headrow"><div><h2 id="heading">Browse entries</h2><p role="status" id="summary"></p></div><button id="resume" hidden="">Continue</button></div>
+ <section id="cards" class="frost"><div class="headrow"><div><h2 id="heading" tabindex="-1">Browse entries</h2><p role="status" id="summary"></p></div><button id="resume" hidden="">Continue</button></div>
  <div id="choice" hidden=""></div>
  <div id="list"></div><button id="more" hidden="">Show more</button></section>
 </div>
