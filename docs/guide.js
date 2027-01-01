@@ -3710,7 +3710,7 @@
     const t = ((p.source || p[4]).split(' - ').pop() || '').toLowerCase();
     return EDITIONS9.find(([k]) => t.startsWith(k))?.[1] || null;
   }
-  /* names under the icons when there is room: the game's own Spanish name when his console showed it */
+  /* names under the icons when there is room */
   const plates9 = [];
   function plates9draw(c) {
     const used = [];
