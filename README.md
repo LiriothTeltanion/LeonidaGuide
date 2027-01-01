@@ -1,4 +1,36 @@
-# Leonida · GTA VI field guide
+<div align="center">
+  <a href="https://liriothteltanion.github.io/LeonidaGuide/"><picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="images/readme/hero-still.webp">
+    <img src="images/readme/hero.webp" width="100%" alt="Animated cover: Jason and Lucia on a motel balcony at sunset. The sea glitters, gulls cross the sky and light runs over the word Leonida. Lines below take turns: 200 missions and 1,007 objectives, 15,605 places on the map, English and Spanish in one journal." />
+  </picture></a>
+
+  <h1>Leonida · GTA VI field guide</h1>
+  <p><strong>A mission journal and a living map of the whole state, in English and Spanish.<br />No account needed, no ads, nothing to install.</strong></p>
+  <p>
+    <a href="https://liriothteltanion.github.io/LeonidaGuide/"><strong>Open the guide</strong></a> ·
+    <a href="https://liriothteltanion.github.io/LeonidaGuide/es.html" lang="es"><strong>Abrir la guía</strong></a> ·
+    <a href="README.es.md" lang="es"><strong>Léeme en español</strong></a>
+  </p>
+  <p>
+    <a href="#-try-it-in-a-minute">Try it</a> ·
+    <a href="#-the-atlas">Atlas</a> ·
+    <a href="#-directions-from-other-players">Directions</a> ·
+    <a href="#-before-a-door-closes">One-time finds</a> ·
+    <a href="#-how-the-guide-works">How it works</a> ·
+    <a href="#run-locally">Run it</a> ·
+    <a href="#-help-improve-a-location">Help</a> ·
+    <a href="#about-the-pictures">Pictures</a>
+  </p>
+</div>
+
+<p align="center">
+  <a href="https://liriothteltanion.github.io/LeonidaGuide/#atlas8"><picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="images/readme/signs-still.webp">
+    <img src="images/readme/signs.webp" width="100%" alt="A board of 39 slots that keep turning to new drawings: shop fronts, cars, watches, fish, comics, road signs and houses, each drawn for a place on the map." />
+  </picture></a>
+</p>
+
+<p align="center"><em>Every drawing on this board belongs to a place you can open on the map.</em></p>
 
 **[Read in English](https://kevincusnir.com/leonida)**  ·  **[Leer en español](https://kevincusnir.com/leonida/es)**  ·  [Explore the map](https://liriothteltanion.github.io/LeonidaGuide/#3d)  ·  [Sources and credits](docs/CREDITS.md)
 
@@ -10,12 +42,26 @@ Pick up where you left off. Leonida pairs a mission journal with an interactive 
 
 > **Spoilers ahead.** An independent fan project. Mission details and pin locations come from community research and can change. The artwork illustrates the guide. It is not gameplay footage.
 
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="images/readme/chapter-start-still.webp">
+    <img src="images/readme/chapter-start.webp" width="100%" alt="Chapter 1, Try it in a minute: one objective, two languages. Jason drives past a white coupe at dusk." />
+  </picture>
+</p>
+
 ## 🎮 Try it in a minute
 
 1. Open [Prologue](https://kevincusnir.com/leonida#m1). Under **View objectives**, check the first task.
 2. Choose **Español**. Open **Ver objetivos** to see the same task checked in Spanish.
 3. Open the [book exchange](https://kevincusnir.com/leonida#c:intercambio-004) and select **Map · Rialto Islands**. Visiting the box and collecting the book are separate actions.
 4. Open **Backup** before changing browsers. Export the JSON file and keep it private. It can include your own text.
+
+<p align="center">
+  <a href="https://liriothteltanion.github.io/LeonidaGuide/#m1"><picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="images/readme/tour-journal-still.webp">
+    <img src="images/readme/tour-journal.webp" width="100%" alt="Recording of the prologue: the mission opens in English, its first objective is checked, the page switches to Spanish and the same objective is still checked." />
+  </picture></a>
+</p>
 
 <p align="center">
   <a href="images/reader-prologue-en.jpg"><img src="images/reader-prologue-en.jpg" width="30%" alt="English mission reader with the prologue artwork and View objectives button" /></a>
@@ -46,23 +92,42 @@ On the [hosted guide](https://leonida-guide.kevincusnir.chatgpt.site/), open **B
 | [Official gallery](https://liriothteltanion.github.io/LeonidaGuide/#galeria) | Links to 307 official screenshots, loaded only after you allow online photos |
 | [Journal](https://liriothteltanion.github.io/LeonidaGuide/#partida) | Progress, notes and routes across 2,182 guide entries |
 
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="images/readme/chapter-atlas-still.webp">
+    <img src="images/readme/chapter-atlas.webp" width="100%" alt="Chapter 2, The atlas: from the coastline to a crossroads. An airport plan with routes pinned on it." />
+  </picture>
+</p>
+
+## 🌆 The atlas
+
+From the bay to a single crossroads without leaving the page. This is the real map, zoomed with two fingers:
+
+<p align="center">
+  <a href="https://liriothteltanion.github.io/LeonidaGuide/#3d"><picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="images/readme/tour-zoom-still.webp">
+    <img src="images/readme/tour-zoom.webp" width="100%" alt="Recording of the 3D map: it starts above the bay of Vice City, drops between the downtown towers and stops over a crossroads where cars drive past." />
+  </picture></a>
+</p>
+
 [![The Leonida map with buildings, street labels, collection markers and a matching location list](images/1440-3d.jpg)](https://liriothteltanion.github.io/LeonidaGuide/#3d)
+
+### The same corner, four times a day
+
+<p align="center">
+  <a href="https://liriothteltanion.github.io/LeonidaGuide/#3d"><picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="images/readme/tour-light-still.webp">
+    <img src="images/readme/tour-light.webp" width="100%" alt="The same downtown block at dawn, midday, sunset and night. At night the windows light up and neon edges the towers." />
+  </picture></a>
+</p>
+
+The map follows your clock. Pick dawn, day, sunset or night to compare them.
 
 ### A drawing for each place
 
 [![Ocean Beach on the flat map, where shops, cafés and buildings each wear their own drawing and name](images/atlas-signs.jpg)](https://kevincusnir.com/leonida#punto-97f4e11c832be0e0)
 
 Shops, cars, fish, watches and weapons wear their own drawing instead of a shared category icon. Buildings have a miniature, and some list the real address that inspired them. Landmarks without a public reference use a miniature in the style of their area, and the entry says so.
-
-### Directions from other players
-
-Version 9.3 adds 3,971 places reported by players: loot crates, encounters, parked vehicles, hidden packages, weapons, secrets and animals. Each one opens with a line of directions in English and Spanish. Names that would spoil a surprise stay folded until you open them. The reports have not been checked one by one.
-
-### Before a door closes
-
-[![Secrets with an illustration, directions, the reward and a button to show each one on the map](images/one-time.jpg)](https://kevincusnir.com/leonida#unicos)
-
-Missions cannot be replayed. The home page lists what closes with your next one, and marking a mission as done asks about anything you left behind. Filter the map by **Unique and missable**, **Safes with codes** or **Buildings you can enter**. Codes and secrets come from other players, and each list links its sources.
 
 ### From a city block to a video chapter
 
@@ -81,7 +146,58 @@ Explore 55 YouTube videos indexed across 86 areas. Each video runs at least 20 m
 
 For example, [the rainy walk in Ambrosia](https://kevincusnir.com/leonida#paseos:long:kelly%7Cambrosia) starts at 3:47:50 and lasts 26:18. The link opens YouTube at that point. Playback continues past the chapter. Times come from public listings and chapter markers.
 
-## How the guide works
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="images/readme/chapter-reports-still.webp">
+    <img src="images/readme/chapter-reports.webp" width="100%" alt="Chapter 3, Directions from players: 3,971 more places with a line for each. A stranded man shows Jason a photograph beside his broken car." />
+  </picture>
+</p>
+
+## 💬 Directions from other players
+
+Version 9.3 adds 3,971 places reported by players: loot crates, encounters, parked vehicles, hidden packages, weapons, secrets and animals. Each one opens with a line of directions in English and Spanish. Names that would spoil a surprise stay folded until you open them. The reports have not been checked one by one.
+
+<p align="center">
+  <a href="https://liriothteltanion.github.io/LeonidaGuide/#atlas8"><picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="images/readme/tour-reports-still.webp">
+    <img src="images/readme/tour-reports.webp" width="100%" alt="Four places take turns on the map with their directions: a tree man, a unique crocodile, a boat with two jet skis, and a contact car whose name stays folded behind a spoiler warning." />
+  </picture></a>
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="images/readme/chapter-once-still.webp">
+    <img src="images/readme/chapter-once.webp" width="100%" alt="Chapter 4, Before a door closes: what you can only find once. Warm light falls through a door left ajar." />
+  </picture>
+</p>
+
+## 🚪 Before a door closes
+
+[![Secrets with an illustration, directions, the reward and a button to show each one on the map](images/one-time.jpg)](https://kevincusnir.com/leonida#unicos)
+
+Missions cannot be replayed. The home page lists what closes with your next one, and marking a mission as done asks about anything you left behind. Filter the map by **Unique and missable**, **Safes with codes** or **Buildings you can enter**. Codes and secrets come from other players, and each list links its sources.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="images/readme/chapter-works-still.webp">
+    <img src="images/readme/chapter-works.webp" width="100%" alt="Chapter 5, How the guide works: two editions, one set of records. Jason reaches for the dashboard of an electric car with a locked screen." />
+  </picture>
+</p>
+
+## 🧭 How the guide works
+
+```mermaid
+flowchart LR
+  EN["index.html<br/>English"] --> R["guide.js<br/>one reader"]
+  ES["es.html<br/>Español"] --> R
+  D[("200 missions · 15,605 places<br/>same IDs in both languages")] --> R
+  R --> F["Flat map<br/>Canvas"]
+  R --> W["3D map<br/>WebGL + custom shaders"]
+  B["Blood kernel<br/>WebAssembly"] --> R
+  R <--> J[("Journal<br/>this browser only")]
+  J <--> C["JSON backup"]
+  J -. "optional, signed in" .-> S["Mission checkpoints"]
+```
 
 - **One reader, two editions.** Each HTML entry point loads its own stories and records. Both use the same IDs for progress. English labels never serve as database keys.
 - **Map layers.** Canvas handles markers and the flat map. The [WebGL renderer](renderer/motor3d.js) uses Three.js and [custom shaders](renderer/shaders.js) to draw the city. Heights are illustrative. Choose the flat view on a slower device.
@@ -120,10 +236,36 @@ python -m http.server 8080 --bind 127.0.0.1 --directory docs
 
 Open [the English guide](http://127.0.0.1:8080/) or [la guía en español](http://127.0.0.1:8080/es.html). Use Node.js 24 for the checks.
 
-## Help improve a location
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="images/readme/chapter-help-still.webp">
+    <img src="images/readme/chapter-help.webp" width="100%" alt="Chapter 6, Help improve a location: tell me what you saw. Jason sits on a rooftop at sunset looking at a tarot card." />
+  </picture>
+</p>
+
+## 🤝 Help improve a location
 
 Open an issue with the mission number or map category, what you saw, game version and a public source if available. Avoid private saves, account information and spoilers in issue titles. Please review the [source-specific reuse terms](docs/CREDITS.md) before contributing media.
+
+## About the pictures
+
+The map and journal recordings show this guide running in an empty browser, captured by [`record.mjs`](scripts/readme/record.mjs). [`media.py`](scripts/readme/media.py) turns them into animations and draws the cover, the board and the chapter signs from the guide's own illustrations. None of it is gameplay footage. If your system asks for reduced motion, every animation here becomes a still picture.
+
+## Author
+
+Built by **Kevin Cusnir / [Lirioth Teltanion](https://github.com/LiriothTeltanion)**.
 
 [Kevin Cusnir](https://github.com/LiriothTeltanion) · [More projects and music](https://linktr.ee/kevincusnir)
 
 Built with AI-assisted tooling; I reviewed, tested and can explain every change.
+
+---
+
+<div align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark) and (prefers-reduced-motion: reduce)" srcset="images/readme/kc-lt-signature-v3b-on-dark.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="images/readme/kc-lt-signature-v3b-on-dark-animated.svg">
+    <source media="(prefers-reduced-motion: reduce)" srcset="images/readme/kc-lt-signature-v3b-on-light.svg">
+    <img src="images/readme/kc-lt-signature-v3b-on-light-animated.svg" width="240" alt="Kevin Cusnir / Lirioth Teltanion signature">
+  </picture>
+</div>
