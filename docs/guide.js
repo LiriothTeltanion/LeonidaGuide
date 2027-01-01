@@ -1278,6 +1278,29 @@
         ),
       ),
     );
+    // Optional, explicit account backup. The static edition never imports this module.
+    window.showCheckpoint?.(h, {
+      read() {
+        const rows = [];
+        for (let n = 1; n <= 200; n++) {
+          const item = current('m' + n);
+          if (item.checked.length || item.status === 'done')
+            rows.push([n, item.status === 'done', [...item.checked]]);
+        }
+        return rows;
+      },
+      add(rows) {
+        const draft = clean(memory);
+        for (const [n, done, checks] of rows) {
+          const id = 'm' + n,
+            r = current(id);
+          draft.records[id] = { ...r, status: done ? 'done' : r.status, checked: checks, updated: iso() };
+        }
+        draft.updated = iso();
+        putSnapshot(clean(draft));
+        draw();
+      },
+    });
     const output = el('textarea');
     output.id = 'raw';
     output.rows = 5;
@@ -5508,7 +5531,7 @@
    * Third-party pictures stay linked to their author; nothing from them is stored here. */
   const real9 = (id) => A8.photos[id] || [],
     info9 = (id) => M9.m[id] || [0, [], [], 0],
-    art9 = (id) => 'arte/' + id + '.webp';
+    art9 = (id) => ({ m1: 'covers/lucia.webp', m2: 'covers/jason.webp' })[id] ?? 'arte/' + id + '.webp';
   const name9 = (x) => {
     const t = x.title.replace(/^\d+\.\s*/, '').replace(/^\[[^\]]*\]\s*/, ''),
       m = t.match(/^(.*?)\s*\((.*)\)\s*$/);
@@ -5880,7 +5903,18 @@
     plate.append(acts);
     const fig = el('figure', 'poster9');
     fig.append(poster9(x.id));
-    go.append(film9(x.id), el('div', 'veil9'), fig, plate);
+    const cover = el('div', 'film9 key-art');
+    const horizon = el('img', 'art9');
+    horizon.src = 'covers/keys.webp';
+    horizon.width = 1984;
+    horizon.height = 793;
+    horizon.fetchPriority = 'high';
+    horizon.alt = english
+      ? 'Jason and Lucia at a motel overlooking the Keys at sunset'
+      : 'Jason y Lucía al atardecer en un motel frente a los Cayos';
+    cover.append(horizon);
+    go.classList.add('cover-edition');
+    go.append(cover, el('div', 'veil9'), fig, plate);
     const dock = el('nav', 'dock9');
     dock.setAttribute('aria-label', renderLabel('Accesos'));
     for (const [name, sub, ic, id] of [
@@ -6030,6 +6064,8 @@
     x.focus({ preventScroll: true });
   }
 
+  // Heavy map layers are shared across the home preview and full map.
+  const layerRequests = new Map();
   function atlas8(type = '', selected = '', preset = '', inline = false, at = null) {
     const host = inline
       ? $('frontMap83')
@@ -6868,7 +6904,60 @@
           if (img.complete && img.naturalWidth > 0) ctx.drawImage(img, x, y, size + 0.65, size + 0.65);
         }
     }
+    // Rendering waits for the requested map, but the reader is usable immediately.
+    let inView = !inline || !('IntersectionObserver' in window);
+    let pendingLayer = '',
+      failedLayer = '';
+    if (!inView) {
+      const observer = new IntersectionObserver(
+        ([entry]) => {
+          inView = entry.isIntersecting;
+          if (inView) paintSoon();
+        },
+        { rootMargin: '220px' },
+      );
+      observer.observe(canvas);
+    }
+    const layerMessage = el('p', 'layer-message');
+    layerMessage.setAttribute('role', 'status');
+    layerMessage.hidden = true;
+    deck.prepend(layerMessage);
+    function layerReady() {
+      const file = modern83 ? 'data/open-map.js' : 'data/classic.js';
+      if (modern83 ? window.OGM83 : A8.tiles) {
+        layerMessage.hidden = true;
+        return true;
+      }
+      if (pendingLayer === file || failedLayer === file) return false;
+      pendingLayer = file;
+      layerMessage.hidden = false;
+      layerMessage.textContent = english ? 'Loading the map…' : 'Cargando el mapa…';
+      if (!layerRequests.has(file)) layerRequests.set(file, script9(file));
+      layerRequests
+        .get(file)
+        .then(() => {
+          if (pendingLayer === file) {
+            pendingLayer = '';
+            paintSoon();
+          }
+        })
+        .catch(() => {
+          layerRequests.delete(file);
+          if (pendingLayer !== file) return;
+          pendingLayer = '';
+          failedLayer = file;
+          layerMessage.textContent = english ? 'The map could not load. ' : 'No se pudo cargar el mapa. ';
+          layerMessage.append(
+            button(english ? 'Retry' : 'Reintentar', () => {
+              failedLayer = '';
+              paintSoon();
+            }),
+          );
+        });
+      return false;
+    }
     function paint8() {
+      if (!inView || !layerReady()) return;
       const w = canvas.clientWidth,
         h = canvas.clientHeight;
       if (w < 5 || h < 5) return;
@@ -7108,29 +7197,42 @@
         group = family.value;
       if (!idx8 && term)
         idx8 = A8.points.map((p) => fold([p[4], p[5], named8(p), p[1], p[11], p[10]].join(' ')));
-      data = A8.points.filter((p, i) => {
-        if (highlights83 && !featured83.has(p[1])) return false;
-        if (
-          (key && p[1] !== key) ||
-          (group && cat[p[1]][1] !== group) ||
-          (term && !term.split(/\s+/).every((t) => idx8[i].includes(t) || fold(flag8(p).n || '').includes(t)))
-        )
-          return false;
-        if (mode.value === '') return true;
-        const f = flag8(p);
-        return {
-          open: !f.d,
-          done: f.d,
-          got: f.o,
-          want: !f.o,
-          miss: f.d && !f.o,
-          memo: !!f.n?.trim(),
-          saved: f.s,
-          route: f.r,
-          photo: p[9],
-          files: p[7] === 'game_files',
-        }[mode.value];
-      });
+      data =
+        window.LeonidaBlood?.select(
+          A8.points,
+          cat,
+          featured83,
+          highlights83,
+          key,
+          group,
+          mode.value,
+          memory.extras8,
+          term,
+        ) ??
+        A8.points.filter((p, i) => {
+          if (highlights83 && !featured83.has(p[1])) return false;
+          if (
+            (key && p[1] !== key) ||
+            (group && cat[p[1]][1] !== group) ||
+            (term &&
+              !term.split(/\s+/).every((t) => idx8[i].includes(t) || fold(flag8(p).n || '').includes(t)))
+          )
+            return false;
+          if (mode.value === '') return true;
+          const f = flag8(p);
+          return {
+            open: !f.d,
+            done: f.d,
+            got: f.o,
+            want: !f.o,
+            miss: f.d && !f.o,
+            memo: !!f.n?.trim(),
+            saved: f.s,
+            route: f.r,
+            photo: p[9],
+            files: p[7] === 'game_files',
+          }[mode.value];
+        });
       if (mode.value === 'route') data.sort((a, b) => routeTime8(a).localeCompare(routeTime8(b)));
       if (!keep) {
         currentP = null;

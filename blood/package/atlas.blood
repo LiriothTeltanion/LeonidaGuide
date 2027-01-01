@@ -1,0 +1,22 @@
+namespace atlas
+
+// One row per place. Categories and groups are 1-based; zero disables a filter.
+// Byte 2 holds mutable progress bits and stable metadata. Byte 3 is reserved.
+// Return source indices in source order, keeping the actual place objects in JS.
+@export("select_points")
+pub fn select(rows: [u8], mut hits: [u32], category: u8, group: u8, must: u8, forbidden: u8) -> i32 {
+    let n = rows.len() / 4
+    if rows.len() % 4 != 0 || n > 1000000 || hits.len() < n { return -1 }
+    let count: u64 = 0
+    for i in 0..n {
+        let offset = i * 4
+        let bits = rows[offset + 2]
+        if (category == 0 || rows[offset] == category) &&
+           (group == 0 || rows[offset + 1] == group) &&
+           (bits & must) == must && (bits & forbidden) == 0 {
+            hits[count] = i.to_u32()
+            count += 1
+        }
+    }
+    count.to_i32()
+}

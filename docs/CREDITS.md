@@ -16,3 +16,5 @@ The mission cards use illustrations from this project. The images in the README 
 Open **Sources** in the guide to inspect individual citations, including [PowerPyx](https://www.powerpyx.com/gta-6-full-walkthrough-all-missions/), [GTA BOOM](https://www.gtaboom.com/) and [Vandal](https://vandal.elespanol.com/). Linked pages may be in a different language or contain spoilers. References can change or disappear.
 
 The renderer bundles [Three.js](https://threejs.org/) under its [MIT license](THREE-LICENSE.txt). The readable [renderer and shader sources](../renderer/) accompany the compiled module.
+
+The structured atlas filter is compiled with [Blood](https://github.com/anomalyco/blood/releases/tag/v0.0.29). Its [license](../blood/LICENSE-Blood.txt) accompanies the WebAssembly module. The [classic tile data](data/classic.js) is served separately from the searchable marker index.

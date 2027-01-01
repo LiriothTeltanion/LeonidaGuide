@@ -4,13 +4,13 @@
 
 Pick up where you left off. Leonida pairs a mission journal with an interactive map. Mark one objective, switch languages, and the guide opens the same mission with your checkmark intact.
 
-[![Leonida home page with a prologue checklist and seven illustrated chapter cards](images/1440-home.jpg)](https://liriothteltanion.github.io/LeonidaGuide/)
+[![Jason and Lucia overlooking the Keys, with the next objective and map controls](images/cover.jpg)](https://liriothteltanion.github.io/LeonidaGuide/)
 
 > **Spoilers ahead.** An independent fan project. Mission details and pin locations come from community research and can change. The artwork illustrates the guide. It is not gameplay footage.
 
 ## 🎮 Try it in a minute
 
-<img align="right" width="195" src="images/390-mission.jpg" alt="Mobile mission reader with the language switch, checklist, and spoiler summary">
+<img align="right" width="195" src="images/lucia.jpg" alt="Mobile mission reader with the language switch, checklist, and spoiler summary">
 
 1. Open the [first mission](https://liriothteltanion.github.io/LeonidaGuide/#m1). Check the first task under **View objectives**.
 2. Select **Español** in the reader. The mission ID stays in the address bar and the checked step carries over.
@@ -35,6 +35,12 @@ The Pages edition runs without sign-in. Progress is stored for this browser and 
 - **One reader, two editions.** Each HTML entry point loads its own stories and records. Both use the same IDs for progress. English labels never serve as database keys.
 - **Map layers.** Canvas handles markers and the flat map. The [WebGL renderer](renderer/motor3d.js) uses Three.js and [custom shaders](renderer/shaders.js) to draw the city. Heights are illustrative. Choose the flat view on a slower device.
 - **Reproducible checks.** Node checks structural parity, sources, step counts, mission artwork and pin references. These checks cannot verify the accuracy of a walkthrough or availability of every external site.
+
+### Filtering 10,777 locations
+
+The [Blood kernel](blood/package/atlas.blood) compiles to a 4,741-byte WebAssembly module. It scans a compact index for structured filters and falls back to JavaScript when needed. The reader defers 33.7 MB of uncompressed map data until needed. [Architecture and benchmarks](server/integration.md) · [Optional account checkpoints](server/README.md)
+
+[Lucia’s prologue](images/lucia.jpg) · [Jason at the marina](images/jason.jpg) · [Previous cover](images/1440-home.jpg)
 
 ### Run locally
 
