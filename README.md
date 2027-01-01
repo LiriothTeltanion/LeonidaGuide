@@ -6,7 +6,7 @@
 
 Pick up where you left off. Leonida pairs a mission journal with an interactive map. Mark one objective, switch languages, and the guide opens the same mission with your checkmark intact.
 
-[![Jason and Lucia overlooking the Keys, with the next objective and map controls](images/cover.jpg)](https://liriothteltanion.github.io/LeonidaGuide/)
+[![Leonida home page with Search, the prologue objective and eight shortcuts](images/search-home.jpg)](https://liriothteltanion.github.io/LeonidaGuide/)
 
 > **Spoilers ahead.** An independent fan project. Mission details and pin locations come from community research and can change. The artwork illustrates the guide. It is not gameplay footage.
 
@@ -20,6 +20,8 @@ Pick up where you left off. Leonida pairs a mission journal with an interactive 
 4. Open **Backup** before changing browsers. Export the JSON file and keep it private. It can include your own text.
 
 On the other device, choose the file under **Import a backup**. Review the counts before saving. **Confirm merge** keeps the newest version of each record and combines both routes. To replace everything instead, select **Use entire backup** and confirm. **Restore previous backup** lets you undo the last import that changed your progress. Repeating the same import preserves that recovery point.
+
+With a keyboard, press **Tab** twice from the top of the guide and choose **Search**. Type a title or a landmark, press **Enter** to jump to the first match and **Esc** to return to your search. The query stays out of the URL.
 
 The Pages edition ([English](https://liriothteltanion.github.io/LeonidaGuide/) · [Español](https://liriothteltanion.github.io/LeonidaGuide/es.html)) runs without sign-in. Progress is stored for this browser and site. Clearing browser data also clears the local journal. The guide never reads or modifies console saves. Optional **Online photos** requests images from external publishers.
 
@@ -63,9 +65,11 @@ For example, [the rainy walk in Ambrosia](https://kevincusnir.com/leonida#paseos
 
 The [Blood kernel](blood/package/atlas.blood) compiles to a 5,416-byte WebAssembly module. It selects up to five nearby stops in one pass and scans a compact index for structured filters and falls back to JavaScript when needed. The reader defers 33.7 MB of uncompressed map data until needed. [Architecture and benchmarks](server/integration.md) · [Optional account checkpoints](server/README.md)
 
-[Lucia’s prologue](images/lucia.jpg) · [Jason at the marina](images/jason.jpg) · [Previous cover](images/1440-home.jpg)
+[Lucia’s prologue](images/lucia.jpg) · [Jason at the marina](images/jason.jpg) · [Previous cover](images/cover.jpg) · [Original cover](images/1440-home.jpg)
 
 With Playwright and Chromium available, run `node tests/atlas.browser.mjs` to check map zoom, keyboard focus, selection, language switching and context loss. Run it again with `--disable-webgl` to check the Canvas path directly.
+
+Run `node tests/home.browser.mjs` to check search, chapter covers, focus after filtering and navigation with enlarged text in both languages.
 
 Run `node tests/tours.browser.mjs` to check both languages, all area links, spoiler controls, long tours and the location preserved when switching languages. The browser test blocks external requests.
 
@@ -73,7 +77,7 @@ Run `node tests/backup.browser.mjs` to check private JSON transfers between clea
 
 For a map example, try [Smooth Sand](https://kevincusnir.com/leonida#c:meditacion-002) or [the Watson Bay book exchange](https://kevincusnir.com/leonida/es#c:intercambio-001). The map links back to the entry. Visiting a reference pin leaves the activity checklist unchanged. The [meditation guide](https://www.powerpyx.com/gta-6-all-meditation-spot-locations/) explains how both characters count toward the total.
 
-Search the map by book title, street or landmark. Try **Dollface**, **Neptune Circle** or **lighthouse** to find [the same book box](https://kevincusnir.com/leonida#c:intercambio-004). The [seven stops](https://www.mapninja.io/grand-theft-auto-vi/guides/book-swap-locations) each have directions in English and Spanish. The [island guide](https://gtajim.com/locations/place/book-swap-003/) places the lighthouse on Vespucci Island. The [regional map](https://gtatown.com/locations/book-swap-5-goodnight-dollface-vice-beach-islands) labels that area Rialto Islands.
+Search the guide or the map by book title, street or landmark. Try **Dollface**, **Neptune Circle** or **lighthouse** to find [the same book box](https://kevincusnir.com/leonida#c:intercambio-004). The [seven stops](https://www.mapninja.io/grand-theft-auto-vi/guides/book-swap-locations) each have directions in English and Spanish. The [island guide](https://gtajim.com/locations/place/book-swap-003/) places the lighthouse on Vespucci Island. The [regional map](https://gtatown.com/locations/book-swap-5-goodnight-dollface-vice-beach-islands) labels that area Rialto Islands.
 
 ### Run locally
 
