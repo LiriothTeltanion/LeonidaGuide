@@ -6416,6 +6416,7 @@
     const stamp83 = el('small', '');
     function setBase83(use) {
       modern83 = use;
+      if (!use) media.querySelector(':scope > .pins9')?.remove();
       setState(recent83, use);
       setState(classic83, !use);
       stamp83.textContent = use
@@ -7568,18 +7569,24 @@
         result.append(nearby);
       }
       result.append(
-        button(renderLabel('Volver a los resultados'), () => {
+        button(renderLabel('Volver a los resultados'), (event) => {
           currentP = null;
           result.replaceChildren();
           setHash('atlas8');
           paintSoon();
+          if (event.detail === 0) {
+            const target = listEl.querySelector('[data-id8="' + CSS.escape(p[0]) + '"]') ||
+              listEl.querySelector('button') || search;
+            target.focus({ preventScroll: true });
+            target.scrollIntoView({ block: 'center' });
+          }
         }),
       );
       paintSoon();
       if (focusDetail) {
         const first = controls.querySelector('button');
         first?.focus({ preventScroll: true });
-        first?.scrollIntoView({ block: 'nearest' });
+        first?.scrollIntoView({ block: 'center' });
       } else if (centre && canvas.clientWidth < 620)
         requestAnimationFrame(() => {
           if (canvas.isConnected) media.scrollIntoView({ block: 'start' });
@@ -7663,11 +7670,13 @@
     };
     canvas.onpointercancel = canvas.onlostpointercapture = (e) => touch.delete(e.pointerId);
     canvas.onwheel = (e) => {
+      if (e.ctrlKey || e.metaKey) return;
       e.preventDefault();
       const r = canvas.getBoundingClientRect();
       zoom8(e.deltaY > 0 ? 0.8 : 1.25, e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2);
     };
     canvas.onkeydown = (e) => {
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
       if (depth82 && key82(e)) return;
       if (['+', '=', '-'].includes(e.key)) {
         e.preventDefault();

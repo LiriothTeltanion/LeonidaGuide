@@ -11,6 +11,8 @@ Leonida is an independent fan reference. Grand Theft Auto and its marks belong t
 
 ## Art, editorial sources and software
 
+The [area video index](data/tours.js) credits each channel and links to the original YouTube page. Titles in the guide describe the route in each language. Times were checked against public listings and chapter markers on 1 January 2027. A route that begins at a landmark has no known local duration unless a chapter marks its end. The filter excludes these untimed stops, shared chapters, flights, collectibles and story sequences. Video and audio stay on YouTube.
+
 The mission cards use illustrations from this project. The images in the README are browser captures of the guide. The illustrations do not document actual gameplay. The optional photo viewer requests images from third-party publishers. The guide links to their original material and does not grant rights to it.
 
 Open **Sources** in the guide to inspect individual citations, including [PowerPyx](https://www.powerpyx.com/gta-6-full-walkthrough-all-missions/), [GTA BOOM](https://www.gtaboom.com/) and [Vandal](https://vandal.elespanol.com/). Linked pages may be in a different language or contain spoilers. References can change or disappear.

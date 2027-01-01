@@ -362,10 +362,45 @@
   border: 1px solid #91c6b5;
   font: inherit;
 }
+.areaTours .tourFilter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 13px;
+  border: 1px solid #91c6b56b;
+  background: #143441;
+  color: #edf9f4;
+  font-size: .92rem;
+  font-weight: 700;
+  line-height: 1.35;
+  cursor: pointer;
+}
+.areaTours .tourFilter:has(:checked) {
+  background: #174940;
+  border-color: #a1edcf;
+}
+.areaTours .tourFilter input {
+  appearance: auto;
+  height: 20px;
+  width: 20px;
+  min-height: 0;
+  margin: 0;
+  flex: none;
+  accent-color: #a7f3cd;
+  cursor: inherit;
+}
+.areaTours .tourCount {
+  margin-inline-start: auto;
+  color: #b7f5d8;
+  white-space: nowrap;
+  font-size: .83rem;
+}
 .areaTours :is(select, button, summary, a) {
   min-height: 44px;
 }
-.areaTours :is(select, button, summary, a):focus-visible {
+.areaTours :is(select, button, summary, a, input):focus-visible {
   outline: 3px solid #ffe0ac;
   outline-offset: 3px;
 }
@@ -464,7 +499,7 @@
   text-decoration: underline;
   text-underline-offset: .22em;
   text-decoration-color: #94e2c39c;
-  min-height: 32px;
+  min-height: 44px;
 }
 .areaTours .tourJump:hover {
   color: #c0ffe4;
@@ -478,5 +513,34 @@
   }
   .areaTours .tourRow a {
     width: 100%;
+  }
+}
+
+/* WebGL controls need the active renderer. Keep them out of the classic map. */
+.scene8:not(:has(> .world9)) > .hours9 {
+  display: none;
+}
+
+/* Short maps cannot fit seven stacked controls above the map attribution.
+   Anchor every map layer to the same grid cell and put the controls below it. */
+@media (max-width: 850px), (max-height: 660px) {
+  #detail .scene8:has(> .world9) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #detail .scene8:has(> .world9) > :not(.hours9) {
+    grid-area: 1 / 1 / 2 / 2;
+  }
+  #detail .scene8 > .hours9 {
+    position: static;
+    grid-area: 2 / 1;
+    flex-direction: row;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 3px;
+    border-radius: 0;
+  }
+  #detail .scene8 .hours9 button:last-child {
+    margin-top: 0;
   }
 }

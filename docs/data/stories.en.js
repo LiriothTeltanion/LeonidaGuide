@@ -2,7 +2,7 @@ const stories82={
  "m1": {
   "intro": "As Officer Wilson escorts Lucia to a prison interview, a flashback takes us to the robbery that landed her there. The hardest moment comes at the cafeteria, where Lucia is arrested and child protective services take Tommy into care.",
   "tips": [
-   "Keep going until the scene changes. Lucia’s arrest is part of the flashback, no matter which route you take."
+   "Keep up the chase until the scene changes. Lucia’s arrest is part of the flashback, whichever route you take."
   ],
   "related": [],
   "url": "https://www.powerpyx.com/gta-6-prologue-walkthrough/"
@@ -299,7 +299,7 @@ const stories82={
   "url": "https://www.powerpyx.com/gta-6-don-gone-head-to-donnies-trailer-walkthrough/"
  },
  "m31": {
-  "intro": "Donnie's last business is at the bottom of the sea. Jason searches near Corsair Key for the sunken ship that still holds a cargo Brian is willing to pay for.",
+  "intro": "Donnie’s last shipment lies on the seabed. Jason searches off Corsair Key for the wreck and the cargo Brian is willing to pay for.",
   "tips": [
    "Inside the search area, dive southeast. Selling the merchandise to Brian allows you to collect $1,200."
   ],
@@ -951,7 +951,7 @@ const stories82={
   "url": "https://www.powerpyx.com/gta-6-lawyer-up-meet-abe-gonzalez-walkthrough/"
  },
  "m106": {
-  "intro": "Karim identifies the owner of the hard drive as Giorgio Gallo, heir to a shipping fortune. Meanwhile, a rooftop stakeout after trailing the bodybuilders from Ajax Gym reveals plans for an airport heist.",
+  "intro": "Karim identifies the owner of the hard drive as Giorgio Gallo, heir to a shipping fortune. Following Kordell’s bodybuilders from Ajax Gym to a rooftop reveals plans for an airport heist.",
   "tips": [
    "Watch for character switches. You only have a short window to search Raina’s backpack and read Nate’s messages."
   ],
@@ -1789,7 +1789,7 @@ const stories82={
  "m191": {
   "intro": "Pete offers two routes at once. On the Southpoint route, the pickup in a Mariana field goes wrong, and you have to take off again in the middle of a shootout. Seven deliveries remain before nightfall.",
   "tips": [
-   "The deadline is 20:00. You can leave this route for after Avery Allen without affecting the chain's closure."
+   "Deliver the packages before 20:00. You can fly the Avery Allen route first and still finish Pete’s delivery series."
   ],
   "related": [],
   "url": "https://www.powerpyx.com/gta-6-petes-deliveries-southpoint-airfield-avery-allen-co-walkthrough/"
