@@ -208,3 +208,121 @@
     min-height: 42px;
   }
 }
+
+/* A wide composition for the cover and a separate portrait for the active mission. */
+.next9.cover-edition {
+  min-height: clamp(370px, 38cqi, 530px);
+  grid-template-columns: auto minmax(0, 1fr);
+}
+.next9.cover-edition .key-art .art9 {
+  object-fit: cover;
+  object-position: 73% 20%;
+}
+.next9.cover-edition .veil9 {
+  background: linear-gradient(0deg, #061521a8 0%, transparent 54%);
+}
+.next9.cover-edition .poster9 {
+  width: clamp(120px, 13cqi, 172px);
+  transform: rotate(-3deg);
+}
+.next9.cover-edition .plate9 {
+  max-width: 440px;
+  padding: 20px;
+  border-radius: 22px;
+}
+.next9.cover-edition .plate9 h2 {
+  font-size: clamp(1.6rem, 3.2cqi, 2.6rem);
+}
+.layer-message,
+.checkpoint {
+  border-radius: 15px;
+  border: 1px solid #8ff0cf6b;
+  background: #0d3144;
+  padding: 14px 18px;
+  color: #ecffff;
+  margin: 8px 0 18px;
+}
+.checkpoint h3 {
+  margin-top: 0;
+}
+.checkpoint a {
+  color: #a6f7db;
+  text-decoration: underline;
+  padding: 0.8em;
+}
+.checkpoint button:focus-visible,
+.checkpoint a:focus-visible {
+  outline: 3px solid #ffa576;
+  outline-offset: 2px;
+}
+@media (max-width: 1100px) {
+  .next9.cover-edition .poster9 {
+    display: none;
+  }
+  .next9.cover-edition {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .next9.cover-edition .plate9 {
+    max-width: 360px;
+  }
+}
+@media (max-width: 760px) {
+  .next9.cover-edition {
+    display: flex;
+    align-items: flex-end;
+    min-height: 420px;
+    padding: 12px;
+    padding-top: 226px;
+  }
+  .next9.cover-edition .plate9 {
+    width: 100%;
+    max-width: none;
+    padding: 15px;
+  }
+  .next9.cover-edition .key-art {
+    bottom: auto;
+    height: 280px;
+  }
+  .next9.cover-edition .key-art .art9 {
+    object-position: 91% 10%;
+  }
+  .next9.cover-edition .veil9 {
+    background: linear-gradient(
+      0deg,
+      #071e2e 0px,
+      #071e2e calc(100% - 280px),
+      transparent calc(100% - 192px)
+    );
+  }
+  .next9.cover-edition .plate9 h2 {
+    font-size: 1.6rem;
+  }
+}
+@media (max-width: 360px) {
+  .next9.cover-edition .key-art .art9 {
+    object-position: 87% 10%;
+  }
+  .next9.cover-edition .plate9 {
+    padding: 11px;
+  }
+}
+@media (min-width: 761px) {
+  .hero9:has(.film9 > .art9[src^='covers/']) .film9 .art9 {
+    object-position: 50% 28%;
+  }
+}
+
+/* Keep the cover art and portrait out of the reading area even on compact screens. */
+.hero9:has(.film9>.art9[src^='covers/']){grid-template-columns:minmax(0,1fr);min-height:485px}
+.hero9:has(.film9>.art9[src^='covers/'])>.poster9{display:none}
+.hero9:has(.film9>.art9[src^='covers/']) .plate9{max-width:43%;align-self:center}
+.hero9:has(.film9>.art9[src^='covers/']) .film9{background:linear-gradient(130deg,#232b42,#512c34)}
+.hero9:has(.film9>.art9[src^='covers/']) .film9>.art9{width:63%;margin-left:auto;object-position:center 35%;mask-image:linear-gradient(90deg,transparent 0%,black 25%)}
+.hero9:has(.film9>.art9[src^='covers/']) .veil9{background:linear-gradient(90deg,#0719257d,transparent 70%)}
+.next9.cover-edition .poster9:has(img[src^="covers/"]){background:#203349}
+@media(max-width:850px){
+  .hero9:has(.film9>.art9[src^='covers/']){padding-top:clamp(223px,64vw,350px);min-height:0}
+  .hero9:has(.film9>.art9[src^='covers/']) .film9>.art9{width:100%;height:clamp(285px,86vw,490px);object-position:center 27%;mask-image:linear-gradient(0deg,transparent 0%,black 22%)}
+  .hero9:has(.film9>.art9[src^='covers/']) .plate9{max-width:100%;width:100%}
+  .hero9:has(.film9>.art9[src^='covers/']) .credit9{top:7px;right:7px;font-size:0.67rem}
+}

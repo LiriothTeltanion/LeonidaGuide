@@ -1,0 +1,20 @@
+namespace atlas
+
+test "category, group, required and forbidden bits intersect in source order" {
+    let data: [u8; 16] = [1, 1, 3, 0, 1, 1, 1, 0, 2, 2, 1, 0, 1, 1, 1, 0]
+    let hits: [u32; 4] = [0, 0, 0, 0]
+    assert select(data, mut hits, 1, 1, 1, 2) == 2
+    assert hits[0] == 1
+    assert hits[1] == 3
+    assert select(data, mut hits, 0, 2, 0, 0) == 1
+    assert hits[0] == 2
+    assert select(data, mut hits, 0, 0, 0, 0) == 4
+}
+
+test "malformed input and short output do not alter the destination" {
+    let data: [u8; 8] = [1, 1, 3, 0, 1, 1, 1, 0]
+    let hits: [u32; 1] = [99]
+    assert select(data, mut hits, 0, 0, 0, 0) == -1
+    assert select(data[..3], mut hits, 0, 0, 0, 0) == -1
+    assert hits[0] == 99
+}
