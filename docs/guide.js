@@ -464,24 +464,35 @@
       !locked && localStorage.getItem(storage) === lastSaved,
       renderLabel('Otra ventana cambió la partida. Exporta tus datos y vuelve a abrir la guía.'),
     );
+    // A second import of the same backup must not consume the only rollback slot.
+    // clean() normalizes field order, dates and defaults across supported editions.
+    // Ignore only the envelope's clock, never individual record timestamps.
+    const contents = (value) => JSON.stringify({ ...value, updated: null });
+    if (lastSaved !== null && contents(clean(JSON.parse(lastSaved))) === contents(next) &&
+        contents(clean(memory)) === contents(next)) return false;
     const raw = JSON.stringify(next);
     assert(
       new Blob([raw]).size <= 4080000,
       renderLabel('La copia es demasiado grande. No se modificó el guardado.'),
     );
     const previous = localStorage.getItem(storage + '/anterior');
+    const rollback = JSON.stringify(memory);
+    localStorage.setItem(storage + '/anterior', rollback);
     try {
-      localStorage.setItem(storage + '/anterior', JSON.stringify(memory));
       localStorage.setItem(storage, raw);
     } catch (e) {
-      if (previous !== null)
-        try {
-          localStorage.setItem(storage + '/anterior', previous);
-        } catch {}
+      // A quota error on the second write must leave both original slots alone.
+      try {
+        if (localStorage.getItem(storage + '/anterior') === rollback) {
+          if (previous === null) localStorage.removeItem(storage + '/anterior');
+          else localStorage.setItem(storage + '/anterior', previous);
+        }
+      } catch {}
       throw e;
     }
     lastSaved = raw;
     safeLoad(next);
+    return true;
   }
   function persist() {
     if (JSON.stringify(memory.route) !== JSON.stringify(lastRoute)) {
@@ -1053,6 +1064,17 @@
   function show(id) {
     const x = byId.get(id);
     if (!x) return;
+    // Native dialog focus restoration cannot reach a row replaced by a list redraw.
+    const opener = document.activeElement?.closest('#list button.name');
+    if (opener) {
+      const dialog = $('detail');
+      dialog.addEventListener('close', () => {
+        if (opener.isConnected || dialog.open || !dialog.querySelector('#body > .tracking')) return;
+        if (document.activeElement !== document.body && !dialog.contains(document.activeElement)) return;
+        const rows = [...$('list').querySelectorAll('button.name')];
+        (rows.find((row) => row.dataset.id === id) || rows[0] || $('q')).focus();
+      }, { once: true });
+    }
     memory.last = id;
     save();
     $('resume').hidden = false;
@@ -1325,23 +1347,66 @@
         for (const [n, done, checks] of rows) {
           const id = 'm' + n,
             r = current(id);
-          draft.records[id] = { ...r, status: done ? 'done' : r.status, checked: checks, updated: iso() };
+          const status = done ? 'done' : r.status;
+          if (r.status === status && r.checked.length === checks.length && checks.every((i) => r.checked.includes(i))) continue;
+          draft.records[id] = { ...r, status, checked: checks, updated: iso() };
         }
         draft.updated = iso();
-        putSnapshot(clean(draft));
-        draw();
+        if (putSnapshot(clean(draft))) {
+          cancelReview();
+          draw();
+        }
       },
     });
     const output = el('textarea');
     output.id = 'raw';
     output.rows = 5;
+    output.spellcheck = false;
+    output.autocomplete = 'off';
+    output.setAttribute('autocorrect', 'off');
+    output.setAttribute('autocapitalize', 'off');
     output.placeholder = renderLabel('Pega aquí el texto de una copia JSON…');
     output.setAttribute('aria-label', renderLabel('Contenido de la copia JSON'));
     const msg = el('p');
     msg.id = 'message';
     msg.role = 'status';
+    msg.tabIndex = -1;
+    const review = el('div', 'backupReview');
+    let generation = 0;
+    // Invalidating an old preview also cancels a slower read that is still in flight.
+    function cancelReview() {
+      generation++;
+      review.replaceChildren();
+      msg.textContent = '';
+    }
+    function report(text) {
+      msg.textContent = text;
+      const d = $('detail');
+      if (!msg.isConnected || !d.open) return;
+      msg.focus({ preventScroll: true });
+      // Keep the summary and the first choice in view below the sticky header.
+      const top = d.querySelector('.modalHeader').getBoundingClientRect().bottom + 12;
+      const bottom = d.getBoundingClientRect().bottom - 12;
+      const offset = msg.getBoundingClientRect().top - top;
+      if (offset < 0 || Math.max(msg.getBoundingClientRect().bottom, review.getBoundingClientRect().bottom) > bottom) {
+        d.scrollTop += offset;
+      }
+    }
+    function commit(next, success, failure) {
+      try {
+        const changed = putSnapshot(clean(next));
+        cancelReview();
+        if (changed) draw();
+        report(changed ? renderLabel(success) : renderLabel('Sin cambios. Se conserva la copia anterior.'));
+      } catch {
+        cancelReview();
+        report(renderLabel(failure));
+      }
+    }
     const exportData = () => JSON.stringify({ ...memory, exportedAt: iso() });
     const prepare = () => {
+      cancelReview();
+      input.value = '';
       output.value = exportData();
       output.select();
       msg.textContent = renderLabel('Copia seleccionada. Guárdala en un lugar privado.');
@@ -1350,6 +1415,7 @@
       renderLabel('Guardar JSON'),
       async () => {
         try {
+          cancelReview();
           const text = exportData();
           assert(
             new Blob([text]).size <= 4194304,
@@ -1382,130 +1448,113 @@
     input.accept = '.json,application/json';
     input.setAttribute('aria-label', renderLabel('Elegir copia JSON'));
     input.onchange = async () => {
-      try {
-        const f = input.files[0];
-        assert(f && f.size <= 4194304, renderLabel('El fichero supera el límite de 4 MiB.'));
-        output.value = await f.text();
-        inspect();
-      } catch (e) {
-        msg.textContent = e.message;
+      cancelReview();
+      const ticket = generation;
+      const f = input.files[0];
+      if (!f) return;
+      if (f.size > 4194304) {
+        input.value = '';
+        report(renderLabel('El fichero supera el límite de 4 MiB. Se conserva el texto anterior.'));
+        return;
       }
+      let text;
+      try {
+        text = await f.text();
+      } catch {
+        if (ticket !== generation) return;
+        input.value = '';
+        report(renderLabel('No se pudo leer el archivo. Se conserva el texto anterior.'));
+        return;
+      }
+      if (ticket !== generation || !input.isConnected || !$('detail').open) return;
+      output.value = text;
+      inspect();
     };
-    const review = el('div');
     function inspect() {
-      review.replaceChildren();
+      cancelReview();
       try {
         assert(new Blob([output.value]).size <= 4194304, renderLabel('El límite para importar es de 4 MiB.'));
         const incoming = clean(JSON.parse(output.value)),
           snapshot = output.value;
-        msg.textContent =
-          renderLabel('Copia validada. ') +
-          Object.keys(incoming.records).length +
-          renderLabel(' fichas, ') +
-          incoming.route.length +
-          renderLabel(' en ruta y ') +
-          Object.keys(incoming.book).length +
-          renderLabel(' registros de cuaderno, ') +
-          Object.keys(incoming.sessions).length +
-          renderLabel(' sesiones y ') +
-          incoming.events.length +
-          renderLabel(' cambios, ') +
-          Object.keys(incoming.extras8).length +
-          renderLabel(' registros de mapa y finales. Se combinarán los más recientes.');
-        review.append(
-          button(
-            renderLabel('Confirmar combinación'),
-            () => {
-              if (snapshot !== output.value) {
-                inspect();
-                return;
-              }
-              const merged = clean(memory);
-              for (const k of ['records', 'book', 'personal', 'sessions', 'extras8'])
-                for (const [id, entry] of Object.entries(incoming[k]))
-                  if (!merged[k][id] || Date.parse(entry.updated) > Date.parse(merged[k][id].updated))
-                    merged[k][id] = entry;
-              const seen = new Set(merged.events.map((e) => e.id));
-              for (const e of incoming.events) if (!seen.has(e.id)) merged.events.push(e);
-              merged.events.sort((a, b) => a.at.localeCompare(b.at));
-              merged.route = [...new Set([...memory.route, ...incoming.route])];
-              merged.last = merged.last || incoming.last;
-              try {
-                putSnapshot(clean(merged));
-              } catch (e) {
-                msg.textContent = renderLabel(
-                  'No se pudo guardar conservando ambas copias. Tu avance sigue intacto.',
-                );
-                return;
-              }
-              draw();
-              review.replaceChildren();
-              msg.textContent = renderLabel(
-                'Copia incorporada. Tu progreso anterior sigue disponible en «Recuperar copia anterior».',
-              );
-            },
-            'cta',
-          ),
-          button(renderLabel('Usar la copia completa'), () => {
-            if (snapshot !== output.value) {
-              inspect();
-              return;
-            }
-            review.replaceChildren(
-              el(
-                'p',
-                'note',
-                renderLabel(
-                  'Se guardará tu partida actual como copia anterior. Se sustituirán todos los registros por los del JSON.',
-                ),
-              ),
+        const totals = el('dl', 'backupTotals');
+        for (const [label, count] of [
+          ['Fichas con progreso', Object.keys(incoming.records).length],
+          ['En la ruta', incoming.route.length],
+          ['Cuaderno', Object.keys(incoming.book).length],
+          ['Fichas propias', Object.keys(incoming.personal).length],
+          ['Sesiones', Object.keys(incoming.sessions).length],
+          ['Historial de cambios', incoming.events.length],
+          ['Mapa y finales', Object.keys(incoming.extras8).length],
+        ]) {
+          if (!count) continue;
+          const cell = el('div');
+          cell.append(el('dt', '', renderLabel(label)), el('dd', '', number(count)));
+          totals.append(cell);
+        }
+        if (totals.childElementCount) review.append(totals);
+        const combine = button(renderLabel('Confirmar combinación'), () => {
+          if (snapshot !== output.value) return inspect();
+          const merged = clean(memory);
+          for (const k of ['records', 'book', 'personal', 'sessions', 'extras8'])
+            for (const [id, entry] of Object.entries(incoming[k]))
+              if (!merged[k][id] || Date.parse(entry.updated) > Date.parse(merged[k][id].updated))
+                merged[k][id] = entry;
+          // While typing, one event can be extended for 15 seconds. Merge its
+          // latest revision too, so the matching note can still be undone.
+          const events = new Map(merged.events.map((e) => [e.id, e]));
+          for (const event of incoming.events) {
+            const seen = events.get(event.id);
+            if (!seen || (event.kind === seen.kind && event.key === seen.key && event.at > seen.at))
+              events.set(event.id, event);
+          }
+          merged.events = [...events.values()].sort((a, b) => a.at.localeCompare(b.at));
+          merged.route = [...new Set([...memory.route, ...incoming.route])];
+          merged.last = merged.last || incoming.last;
+          commit(
+            merged,
+            'Copia incorporada. Tu progreso anterior sigue disponible en «Recuperar copia anterior».',
+            'No se pudo guardar conservando ambas copias. Tu avance sigue intacto.',
+          );
+        }, 'cta');
+        const replace = button(renderLabel('Usar la copia completa'), () => {
+          if (snapshot !== output.value) return inspect();
+          review.replaceChildren(
+            line(
               button(renderLabel('Confirmar reemplazo'), () => {
-                if (snapshot !== output.value) {
-                  inspect();
-                  return;
-                }
-                try {
-                  putSnapshot(incoming);
-                  draw();
-                  review.replaceChildren();
-                  msg.textContent = renderLabel('Partida restaurada desde el JSON.');
-                } catch {
-                  msg.textContent = renderLabel(
-                    'No se pudo sustituir la partida. El guardado anterior sigue intacto.',
-                  );
-                }
+                if (snapshot !== output.value) return inspect();
+                commit(incoming, 'Partida restaurada desde el JSON.', 'No se pudo sustituir la partida. El guardado anterior sigue intacto.');
               }),
-            );
-          }),
-        );
+              button(renderLabel('Volver a la revisión'), inspect),
+            ),
+          );
+          report(renderLabel('Se guardará tu partida actual como copia anterior. Se sustituirán todos los registros por los del JSON.'));
+        });
+        review.append(line(combine, replace));
+        report(renderLabel(totals.childElementCount
+          ? 'Copia validada. Al combinar se conserva la versión más reciente de cada registro y se unen las rutas.'
+          : 'La copia no contiene registros. Si eliges reemplazar, se vaciarán los registros actuales.'));
       } catch (e) {
-        msg.textContent =
-          e instanceof SyntaxError
-            ? renderLabel('El JSON no es válido. Tu progreso está intacto.')
-            : e.message;
+        report(e instanceof SyntaxError ? renderLabel('El JSON no es válido. Tu progreso está intacto.') : e.message);
       }
     }
-    output.oninput = () => review.replaceChildren();
+    output.oninput = () => {
+      input.value = '';
+      cancelReview();
+    };
     const restore = button(renderLabel('Recuperar copia anterior'), () => {
+      cancelReview();
       try {
         const old = localStorage.getItem(storage + '/anterior');
         assert(old, renderLabel('Todavía no hay una copia anterior.'));
         const prev = clean(JSON.parse(old));
-        review.replaceChildren(
+        review.append(
           button(renderLabel('Confirmar restauración'), () => {
-            try {
-              putSnapshot(prev);
-              draw();
-              review.replaceChildren();
-              msg.textContent = renderLabel('Se recuperó el progreso anterior.');
-            } catch {
-              msg.textContent = renderLabel('No se pudo restaurar la copia.');
-            }
+            commit(prev, 'Se recuperó el progreso anterior.', 'No se pudo restaurar la copia.');
           }),
         );
-        msg.textContent = renderLabel('Se intercambiará el avance actual con la copia anterior.');
-      } catch (e) {
-        msg.textContent = e.message;
+        report(renderLabel('Se intercambiará el avance actual con la copia anterior.'));
+      } catch {
+        report(renderLabel('No hay una copia anterior válida en este navegador.'));
       }
     });
     h.append(
@@ -1515,7 +1564,7 @@
         'small',
         '',
         renderLabel(
-          'Admite las ediciones 6 y 7, libretas de la 5.2 y marcas de las ediciones 3 y 4. La copia solo afecta al navegador actual.',
+          'Elige un archivo JSON de esta guía o pega su contenido. Límite de 4 MiB. Podrás revisarlo antes de guardarlo en este navegador.',
         ),
       ),
       input,
@@ -2865,6 +2914,35 @@
   const A8 = window.Leonida8,
     map8by = new Map(A8.points.map((p) => [p[0], p])),
     match8 = new Map(A8.points.filter((p) => p[10]).map((p) => [p[10], p]));
+  // Location references are navigation aids, not progress bindings. Visiting a
+  // library or a meditation spot is different from completing its activity.
+  const referencePins = new Map();
+  const referenceEntries = new Map();
+  const spots = A8.points.filter((p) => p[1] === 'meditations' || p[1] === 'book-swaps');
+  function referenceFor(item, matches) {
+    if (matches.length !== 1) return;
+    const pin = matches[0];
+    if (pin[10] || referenceEntries.has(pin[0])) return;
+    const refs = referencePins.get(item.id) || [];
+    refs.push(pin);
+    referencePins.set(item.id, refs);
+    referenceEntries.set(pin[0], item.id);
+  }
+  for (const item of standard) {
+    if (item.type === 'meditacion') {
+      const title = {
+        'c:meditacion-001': "Meditation (Jason's House)",
+        'c:meditacion-010': 'Ascent Meditation',
+      }[item.id] || item.title;
+      const find = (name) => spots.filter((p) => p[1] === 'meditations' && p[4] === name);
+      referenceFor(item, find(title));
+      if (item.id === 'c:meditacion-001') referenceFor(item, find('Learn to Meditate Together'));
+    } else if (item.type === 'intercambio') {
+      // Do not guess the Vespucci Island location from a differently named area.
+      const area = item.zone.split('|')[1];
+      if (area) referenceFor(item, spots.filter((p) => p[1] === 'book-swaps' && fold(p[5].split(',')[0]) === area));
+    }
+  }
   const ref8 = (label, url) => {
     const a = link(label, url);
     a.removeAttribute('target');
@@ -7524,7 +7602,8 @@
       }
       if (p[9])
         external.prepend(ref8(renderLabel('Ver captura'), 'https://gta6help.com/images/map/places/' + p[9]));
-      if (p[10]) external.append(button(renderLabel('Ficha relacionada'), () => show(p[10])));
+      const entry = p[10] || referenceEntries.get(p[0]);
+      if (entry) external.append(button(renderLabel('Ficha relacionada'), () => show(entry)));
       const guide = hint8(p[1]);
       const text = el('small', '', source8[p[6]] + ' · ' + provenance8[p[7]] + '.');
       result.append(
@@ -7808,6 +7887,9 @@
       );
     return (
       {
+        meditations: renderLabel(
+          'Hay 18 meditaciones en 10 lugares. En ocho de ellos puedes sumar una con Jason y otra con Lucía. Para el 100 % necesitas 15.',
+        ),
         'cocaine-flamingos': renderLabel(
           'Revisa los dos lados de las vallas y el fondo de los patios. Confirma el avance en pantalla antes de marcarlo. Estos son objetos del mundo y las cartas de los Flamingos van en otra lista.',
         ),
@@ -7930,6 +8012,10 @@
       }
     } else if (k) {
       if (p) line8.append(button(renderLabel('Ubicar por nombre'), () => atlas8('', p[0]), 'cta'));
+      for (const pin of referencePins.get(x.id) || []) {
+        const place = pin[1] === 'book-swaps' ? pin[5] : pin[4];
+        line8.append(button(renderLabel('Mapa') + ' · ' + place, () => atlas8('', pin[0]), 'cta'));
+      }
       line8.append(
         button(k === 'cards' ? renderLabel('Mapa de cartas') : renderLabel('Mapa de esta categoría'), () =>
           atlas8(k),
@@ -8794,11 +8880,11 @@
         [
           'meditacion',
           1,
-          renderLabel('Puntos de meditación'),
+          renderLabel('Meditaciones completadas'),
           15,
           18,
           renderLabel(
-            'Cuenta ubicaciones distintas. El registro de tareas opcionales funciona por separado.',
+            'Copia el contador de meditaciones del juego. En un mismo lugar pueden contar tanto Jason como Lucía.',
           ),
         ],
         [
@@ -10575,6 +10661,7 @@
     if (!p && urls.length > 1) {
       film.setAttribute('aria-label', renderLabel('Miniaturas de la misión'));
       const redraw = () => {
+        const restore = film.contains(document.activeElement);
         film.replaceChildren();
         const off = Math.max(0, Math.min(idx - 2, urls.length - 5));
         for (let k = off; k < Math.min(off + 5, urls.length); k++) {
@@ -10595,6 +10682,7 @@
           }
           film.append(box);
         }
+        if (restore) film.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
       };
       film.paint83 = redraw;
     }
@@ -10638,6 +10726,7 @@
       zoom.disabled = true;
       caption.textContent = renderLabel('Abriendo captura…');
       const retry = button(renderLabel('Reintentar'), () => draw(idx), 'retry83');
+      if (x && !allowPhotos) retry.hidden = true;
       const failed = () => {
         caption.textContent = renderLabel(
           'Esta captura no ha cargado. Prueba otra foto o vuelve a intentarlo.',
@@ -11331,8 +11420,12 @@
   function goal82(card, key) {
     const cats = kindGoals82[key];
     if (!cats) return;
-    const points = A8.points.filter((p) => cats.includes(p[1])),
-      n = points.filter(found81).length;
+    const points = A8.points.filter((p) => cats.includes(p[1]));
+    const tally = key === 'meditacion'
+      ? number(goalCount82(key)) + ' / ' + number(meditationLocations(points)) +
+        renderLabel(' lugares marcados. Los dos inicios son alternativos y cuentan una sola vez. Si ya meditaste con ambos personajes, introduce el total del juego.')
+      : number(points.filter(found81).length) + renderLabel(' de ') + number(points.length) +
+        renderLabel(' en el mapa. Si el juego confirma otra cifra, introduce tu total. Se usa la mayor cifra sin sumar dos veces.');
     const tools = actions(
       button(renderLabel('Ver lista'), () => shortlist82(cats)),
       ...cats.map((kind) => {
@@ -11341,22 +11434,17 @@
         return b;
       }),
     );
-    card.append(
-      el(
-        'small',
-        '',
-        number(n) +
-          renderLabel(' de ') +
-          number(points.length) +
-          renderLabel(
-            ' en el mapa. Si el juego confirma otra cifra, introduce tu total. Se usa la mayor cifra sin sumar dos veces.',
-          ),
-      ),
-      tools,
-    );
+    card.append(el('small', '', tally), tools);
+  }
+  function meditationLocations(points) {
+    // Jason's house and the later lesson are alternate ways to learn. Keep
+    // both pins in the map journal, but give the first lesson just one vote.
+    return new Set(points.map((p) => referenceEntries.get(p[0]) || p[0])).size;
   }
   function goalCount82(key) {
     const cats = kindGoals82[key];
+    if (key === 'meditacion')
+      return meditationLocations(A8.points.filter((p) => cats.includes(p[1]) && found81(p)));
     return cats ? A8.points.reduce((n, p) => n + Number(cats.includes(p[1]) && found81(p)), 0) : 0;
   }
   function ref82(id, host, story) {
@@ -11400,6 +11488,9 @@
       versions = attempts82(x, a);
     const scroll = (target) => {
       if (target.tagName === 'DETAILS') target.open = true;
+      const heading = target.querySelector('summary, h3') || target;
+      if (heading.tagName !== 'SUMMARY') heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
       target.scrollIntoView({ block: 'start' });
     };
     const counter = el('div', 'tally82'),

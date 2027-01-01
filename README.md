@@ -19,6 +19,8 @@ Pick up where you left off. Leonida pairs a mission journal with an interactive 
 3. Open the [map](https://liriothteltanion.github.io/LeonidaGuide/#3d). Filter by a collection, zoom in, then track a visit separately from a pickup.
 4. Open **Backup** before changing browsers. Export the JSON file and keep it private. It can include your own text.
 
+On the other device, choose the file under **Import a backup**. Review the counts before saving. **Confirm merge** keeps the newest version of each record and combines both routes. To replace everything instead, select **Use entire backup** and confirm. **Restore previous backup** lets you undo the last import that changed your progress. Repeating the same import preserves that recovery point.
+
 The Pages edition ([English](https://liriothteltanion.github.io/LeonidaGuide/) · [Español](https://liriothteltanion.github.io/LeonidaGuide/es.html)) runs without sign-in. Progress is stored for this browser and site. Clearing browser data also clears the local journal. The guide never reads or modifies console saves. Optional **Online photos** requests images from external publishers.
 
 On the [hosted guide](https://leonida-guide.kevincusnir.chatgpt.site/), open **Backup** and select **Check my backup**. Sign in to save or restore mission checkmarks. Notes, map pins and decisions stay on your device. Each website has separate browser storage. To switch from Pages, export a JSON backup there and import it on the hosted guide.
@@ -64,6 +66,10 @@ The [Blood kernel](blood/package/atlas.blood) compiles to a 5,416-byte WebAssemb
 With Playwright and Chromium available, run `node tests/atlas.browser.mjs` to check map zoom, keyboard focus, selection, language switching and context loss. Run it again with `--disable-webgl` to check the Canvas path directly.
 
 Run `node tests/tours.browser.mjs` to check both languages, all area links, spoiler controls, long tours and the location preserved when switching languages. The browser test blocks external requests.
+
+Run `node tests/backup.browser.mjs` to check private JSON transfers between clean browser sessions, including merge conflicts, previous backups, map counts, invalid files and interrupted reads. The tests use fictional data and block outside requests.
+
+For a map example, try [Smooth Sand](https://kevincusnir.com/leonida#c:meditacion-002) or [the Watson Bay book exchange](https://kevincusnir.com/leonida/es#c:intercambio-001). The map links back to the entry. Visiting a reference pin leaves the activity checklist unchanged. The [meditation guide](https://www.powerpyx.com/gta-6-all-meditation-spot-locations/) explains how both characters count toward the total.
 
 ### Run locally
 

@@ -77,3 +77,24 @@ test('Both entry points use only local scripts and segregate personal data', () 
   assert.doesNotMatch(read('guide.js'), /PARTIDA9|mi-ps5|[A-Z]:\\Users\\/i);
   for (const name of ['guide.js', 'en.js']) new vm.Script(read(name));
 });
+
+test('Book exchanges and meditation locations retain the same source in both languages', () => {
+  for (const [guide, title, wrong] of [
+    [en.guide, 'Book exchange', /Drive-ins/i],
+    [es.guide, 'Intercambio de libros', /Autocines/i],
+  ]) {
+    const books = guide.items.filter((item) => item[2] === 'intercambio');
+    const spots = guide.items.filter((item) => item[2] === 'meditacion');
+    assert.equal(books.length, 7);
+    assert.equal(spots.length, 10);
+    for (const row of books) {
+      assert.ok(row[4].startsWith(title));
+      assert.doesNotMatch(row[4], wrong);
+      assert.ok(guide.sources[row[6]].endsWith('/gta-6-all-book-swap-locations/'));
+    }
+    for (const row of spots) {
+      assert.ok(guide.sources[row[6]].endsWith('/gta-6-all-meditation-spot-locations/'));
+      assert.doesNotMatch(row[4], /See source|Consultar fuente/i);
+    }
+  }
+});
