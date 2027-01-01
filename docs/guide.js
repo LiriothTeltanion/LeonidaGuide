@@ -3762,6 +3762,20 @@
       if (m.isConnected) f();
       else view9.maps.delete(m);
   }
+  // The classic map stays usable during a connection drop. Let both scripts settle so a
+  // slow successful download is never requested again. The GPU checks are independent.
+  async function loadWorldScripts9() {
+    const files = ['mundo/mundo.js', 'mundo/motor.js'];
+    const results = await Promise.allSettled(files.map(script9));
+    const missing = files.filter((_, i) => results[i].status === 'rejected');
+    if (!missing.length) return;
+
+    // Retry once. A missing file must not create a request loop on each canvas repaint.
+    if (navigator.onLine) await new Promise((resolve) => setTimeout(resolve, 1200));
+    if (!navigator.onLine)
+      await new Promise((resolve) => window.addEventListener('online', resolve, { once: true }));
+    await Promise.all(missing.map(script9));
+  }
   function engine9() {
     if (view9.wait || view9.off) return;
     view9.wait = (async () => {
@@ -3775,7 +3789,7 @@
       probe.getExtension('WEBGL_lose_context')?.loseContext();
       if (/swiftshader|llvmpipe|basic render|software/i.test(chip))
         throw Error(renderLabel('Sin gráfica: se usa el mapa clásico'));
-      await Promise.all([script9('mundo/mundo.js'), script9('mundo/motor.js')]);
+      await loadWorldScripts9();
       const c = el('canvas', 'world9');
       c.setAttribute('aria-hidden', 'true');
       view9.canvas = c;
