@@ -544,3 +544,68 @@
     margin-top: 0;
   }
 }
+
+/* Keep a sticky header from covering the focused control when tabbing backwards. */
+#detail[open]:has(> #body > .tracking) {
+  scroll-padding-block: 7rem 2.5rem;
+}
+#body > .story82 > * {
+  scroll-margin-block-start: 0.75rem;
+}
+
+/* Backup review shows counts only. Notes and journal contents stay in the text field. */
+#detail #message:empty,
+#detail .backupReview:empty {
+  display: none;
+}
+#detail #message:focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+#detail:has(.backupReview) :is(button, input[type='file']) {
+  min-height: 44px;
+}
+.backupReview {
+  display: grid;
+  gap: 14px;
+}
+.backupTotals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 158px), 1fr));
+  gap: 7px;
+  margin: 0;
+}
+.backupTotals > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--muted);
+  font-size: .9rem;
+  padding: 9px 12px;
+  border: 1px solid var(--hair);
+  border-radius: 11px;
+  background: #113540;
+}
+.backupTotals dd {
+  margin: 0;
+  color: var(--mint);
+  font-variant-numeric: tabular-nums;
+  font-size: 1.1rem;
+  font-weight: 750;
+}
+@supports (backdrop-filter: blur(10px)) {
+  @media (prefers-reduced-transparency: no-preference) {
+    .backupTotals > div {
+      background: #aacdd414;
+      backdrop-filter: blur(10px);
+      box-shadow: inset 0 1px #ffffff0d;
+    }
+  }
+}
+@media (max-width: 490px) {
+  .backupReview .line > button {
+    width: 100%;
+  }
+}

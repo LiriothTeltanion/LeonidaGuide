@@ -138,6 +138,21 @@ window.leonidaEnglish = {
     'Contenido de la copia JSON': 'JSON backup contents',
     'Copia seleccionada. Guárdala en un lugar privado.': 'Backup selected. Keep it somewhere private.',
     'Guardar JSON': 'Save JSON',
+    'Elige un archivo JSON de esta guía o pega su contenido. Límite de 4 MiB. Podrás revisarlo antes de guardarlo en este navegador.': 'Choose a JSON file from this guide or paste its contents. The limit is 4 MiB. Review the backup before saving it in this browser.',
+    'Sin cambios. Se conserva la copia anterior.': 'No changes. Your previous backup is intact.',
+    'El fichero supera el límite de 4 MiB. Se conserva el texto anterior.': 'The file exceeds the 4 MiB limit. The text field is unchanged.',
+    'No se pudo leer el archivo. Se conserva el texto anterior.': 'The file could not be read. The text field is unchanged.',
+    'Fichas con progreso': 'Entries with progress',
+    'En la ruta': 'On your route',
+    'Cuaderno': 'Journal',
+    'Fichas propias': 'Custom entries',
+    'Sesiones': 'Sessions',
+    'Historial de cambios': 'Edit history',
+    'Mapa y finales': 'Map and endings',
+    'Volver a la revisión': 'Back to review',
+    'Copia validada. Al combinar se conserva la versión más reciente de cada registro y se unen las rutas.': 'Backup checked. Merging keeps the latest version of each record and combines both routes.',
+    'La copia no contiene registros. Si eliges reemplazar, se vaciarán los registros actuales.': 'This backup has no records. Replacing your progress will clear the current records.',
+    'No hay una copia anterior válida en este navegador.': 'There is no valid previous backup in this browser.',
     'Usa el campo de texto para copiar los datos.': 'Copy the data from the text field.',
     'Solicitud enviada al guardado de Android.': 'Save request sent to Android.',
     'Descarga solicitada. Si no se abre, usa «Mostrar JSON».':
@@ -780,6 +795,13 @@ window.leonidaEnglish = {
     'Suma los hallazgos de 27 revistas y 7 intercambios de libros.':
       'Add up the finds from 27 magazines and 7 book exchanges.',
     'Puntos de meditación': 'Meditation spots',
+    'Meditaciones completadas': 'Meditations completed',
+    'Copia el contador de meditaciones del juego. En un mismo lugar pueden contar tanto Jason como Lucía.':
+      'Enter the in-game meditation count. Jason and Lucia can both contribute at the same location.',
+    'Hay 18 meditaciones en 10 lugares. En ocho de ellos puedes sumar una con Jason y otra con Lucía. Para el 100 % necesitas 15.':
+      'There are 18 meditations at 10 locations. Eight locations count once for Jason and once for Lucia. You need 15 for 100% completion.',
+    ' lugares marcados. Los dos inicios son alternativos y cuentan una sola vez. Si ya meditaste con ambos personajes, introduce el total del juego.':
+      ' locations marked. The two starting points count as one lesson. If you used both characters, enter your in-game total.',
     'Cuenta ubicaciones distintas. El registro de tareas opcionales funciona por separado.':
       'Count distinct locations. The optional task log is separate.',
     'Flamencos destruidos': 'Flamingos destroyed',
