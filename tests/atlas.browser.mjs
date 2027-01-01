@@ -77,7 +77,7 @@ async function checkAtlas(browser, lang, width) {
     await dialog.locator('.scene8.isDepth82').waitFor();
     await search.fill('Slinger');
     await page.waitForFunction(() =>
-      document.querySelector('#detail .count8')?.innerText.startsWith('8 '),
+      document.querySelector('#detail .count8')?.innerText.startsWith('10 '),
     );
     // The sticky header used to obscure the primary action when the keyboard
     // opened a lower result. Returning should restore that exact row.
@@ -115,7 +115,7 @@ async function checkAtlas(browser, lang, width) {
           await page.setViewportSize({ width: w, height: h });
           const tools = scene.locator('.hours9 button');
           await tools.last().scrollIntoViewIfNeeded();
-          assert.equal(await tools.count(), 7);
+          assert.equal(await tools.count(), 8);
           const contained = await scene.evaluate((node) => {
             const box = node.getBoundingClientRect();
             const credit = node.querySelector('.credit8').getBoundingClientRect();
@@ -151,7 +151,7 @@ async function checkAtlas(browser, lang, width) {
     await dialog.locator('.scene8.isDepth82').waitFor();
     await expectZoom(420);
     assert.equal(await search.inputValue(), 'Slinger');
-    assert.match(await dialog.locator('.count8').innerText(), /^8 /);
+    assert.match(await dialog.locator('.count8').innerText(), /^10 /);
     assert.equal(new URL(page.url()).hash, hash);
     assert.ok(!page.url().includes('Slinger'), 'Search stays out of the URL');
     assert.equal(
@@ -233,7 +233,7 @@ async function checkReconnect(browser, target, scenario) {
       // Cover two retry windows and several repaints without triggering another network attempt.
       await page.waitForTimeout(2800);
       await search.fill('Slinger');
-      await count.filter({ hasText: /^8 locations · / }).waitFor();
+      await count.filter({ hasText: /^10 locations · / }).waitFor();
       assert.equal(await world.count(), 0);
       assert.equal(await map.locator('.pins9').count(), 0);
     } else {

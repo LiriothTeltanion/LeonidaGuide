@@ -542,6 +542,7 @@
       ? renderLabel('Estado · ') + statuses[delta.status]
       : changes[Object.keys(delta)[0]] || renderLabel('Avance');
     addEvent('records', id, before, delta, label);
+    if (delta.status === 'done') setTimeout(() => asked9(id), 350);
     memory.records[id] = { ...prev, ...delta, updated: iso() };
     memory.last = id;
     reflect82(id, delta);
@@ -3030,7 +3031,7 @@
         'c:meditacion-001': "Meditation (Jason's House)",
         'c:meditacion-010': 'Ascent Meditation',
       }[item.id] || item.title;
-      const find = (name) => spots.filter((p) => p[1] === 'meditations' && p[4] === name);
+      const find = (name) => spots.filter((p) => p[1] === 'meditations' && (p.source || p[4]) === name);
       referenceFor(item, find(title));
       if (item.id === 'c:meditacion-001') referenceFor(item, find('Learn to Meditate Together'));
     } else if (item.type === 'intercambio') {
@@ -3054,7 +3055,16 @@
       ['forks81', 'stunt-jumps', 'choices'],
       ['quests81', 'basketball', 'missions'],
     ]) {
-      $(id).prepend(icon81(key));
+      const m9 = el('span', 'sign81 sign9'),
+        i9 = el('img');
+      i9.src =
+        'iconos/menu/' +
+        { adventure81: 'aventura', forks81: 'decisiones', quests81: 'capitulos' }[id] +
+        '.webp';
+      i9.alt = '';
+      i9.width = i9.height = 46;
+      m9.append(i9);
+      $(id).prepend(m9);
       $(id).onclick = () => log81(page);
     }
     refresh81();
@@ -3150,7 +3160,7 @@
         'p',
         '',
         renderLabel(
-          'Mapa comunitario YANIS V18 · Yanis y colaboradores. GTA VI Map Tiles (CC BY 4.0) y GTA VI Landmarks Data (CC BY 4.0), © 2025–2026 GTADB.ORG y colaboradores. 2.916 teselas JPEG originales en cuatro niveles de la zona jugable. El mayor detalle se concentra en las zonas con marcadores, superposición y símbolos propios. Las calles se reconstruyeron antes del lanzamiento y pueden diferir de tu PS5.',
+          'Mapa comunitario YANIS V18 · Yanis y colaboradores. GTA VI Map Tiles (CC BY 4.0) y GTA VI Landmarks Data (CC BY 4.0), © 2025–2026 GTADB.ORG y colaboradores. De Landmarks Data salen también los nombres de edificios y los sitios reales en que se inspiran. Los dibujos de tiendas, coches, productos y edificios son ilustraciones de fans hechas para esta guía. 2.916 teselas JPEG originales en cuatro niveles de la zona jugable. El mayor detalle se concentra en las zonas con marcadores, superposición y símbolos propios. Las calles se reconstruyeron antes del lanzamiento y pueden diferir de tu PS5.',
         ),
       ),
       actions(
@@ -3609,6 +3619,558 @@
     return info;
   }
 
+  const MARKS9 = window.LeonidaSigns;
+  /* one sign for every shop and one piece for every named thing.
+   * MARKS9.p maps a point to its tile; the first k tiles live in marcas.webp, the rest in cosas.webp. Tiles are our own drawings. */
+  // The sprites weigh 6 MB together, so they load with the first map that needs them.
+  const sheets9 = [];
+  function sheet9of(g) {
+    if (!sheets9[g]) {
+      const i = (sheets9[g] = new Image());
+      i.decoding = 'async';
+      i.onload = () => wake9();
+      i.src = 'iconos/' + MARKS9.g[g][0] + '.webp';
+    }
+    return sheets9[g];
+  }
+  /* a tile is a number (drawn sign or piece, in a sprite) or a text like «L123» (building miniature, one file) */
+  function group9(i) {
+    let g = 0,
+      n = i;
+    while (n >= MARKS9.g[g][1]) {
+      n -= MARKS9.g[g][1];
+      g++;
+    }
+    return [g, n];
+  }
+  function tile9(i, sharp) {
+    if (typeof i === 'string') {
+      if (i[1] === ':') {
+        const k = deck9(i.slice(2));
+        return k && [k, 0, 0, 192];
+      }
+      const f = file9(tileSrc9(i));
+      return f && [f, 0, 0, f.naturalWidth];
+    }
+    if (sharp) {
+      const f = file9(tileSrc9(i));
+      if (f) return [f, 0, 0, f.naturalWidth];
+    }
+    const [g, n] = group9(i),
+      img = sheet9of(g);
+    return img.naturalWidth
+      ? [img, (n % MARKS9.c) * MARKS9.t, Math.floor(n / MARKS9.c) * MARKS9.t, MARKS9.t]
+      : null;
+  }
+  const tileSrc9 = (i) =>
+    typeof i === 'string'
+      ? 'iconos/' + (i[0] === 'r' ? 'reales/' + i.slice(1) : 'edificios/' + i) + '.webp'
+      : 'iconos/' + MARKS9.g[group9(i)[0]][0] + '/' + MARKS9.ids[i] + '.webp';
+  function tileSign9(i) {
+    if (typeof i === 'string' && i[1] === ':') return cardSign9(i.slice(2));
+    const s = el('span', 'sign81 sign9 shop9' + (typeof i === 'string' ? ' mini9' : '')),
+      m = el('img');
+    m.src = tileSrc9(i);
+    m.alt = '';
+    m.loading = 'lazy';
+    m.decoding = 'async';
+    m.width = m.height = 56;
+    s.append(m);
+    return s;
+  }
+  function pointIcon9(p) {
+    const i = own9t(p);
+    return i === undefined ? icon81(p[1]) : tileSign9(i);
+  }
+  /* collector cards keep the icon of their series and wear the colour of their edition */
+  const EDITIONS9 = [
+    ['light blue', '#7cc8ff'],
+    ['navy', '#24418f'],
+    ['blue', '#3d7dff'],
+    ['dusty pink', '#d99aa8'],
+    ['pink', '#ff6fb5'],
+    ['gold', '#ffc93c'],
+    ['silver', '#dfe7ee'],
+    ['bronze', '#c98342'],
+    ['bright orange', '#ff7a1f'],
+    ['orange', '#ff9232'],
+    ['deep red', '#b8142c'],
+    ['maroon', '#7d1f36'],
+    ['red', '#ee3b3b'],
+    ['purple', '#9a5bff'],
+    ['teal', '#22c7b8'],
+    ['yellow', '#ffe14d'],
+    ['green', '#3ccf74'],
+    ['white', '#ffffff'],
+    ['black', '#1c1c22'],
+    ['standard', '#9fb4c4'],
+  ];
+  function edition9(p) {
+    if (!p[1].startsWith('cards-')) return null;
+    const t = ((p.source || p[4]).split(' - ').pop() || '').toLowerCase();
+    return EDITIONS9.find(([k]) => t.startsWith(k))?.[1] || null;
+  }
+  /* names under the icons when there is room: the game's own Spanish name when his console showed it */
+  const plates9 = [];
+  function plates9draw(c) {
+    const used = [];
+    c.save();
+    c.font = '700 12px "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif';
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.lineJoin = 'round';
+    for (const [x, y, text, hot] of plates9.sort((a, b) => b[3] - a[3])) {
+      const t = text.length > 30 ? text.slice(0, 28) + '…' : text,
+        k = c.measureText(t).width / 2 + 8;
+      if (used.some(([a, b, q]) => Math.abs(a - x) < q + k + 4 && Math.abs(b - y) < 20)) continue;
+      used.push([x, y, k]);
+      c.beginPath();
+      c.roundRect(x - k, y - 9.5, k * 2, 19, 9.5);
+      c.fillStyle = hot ? 'rgba(255,111,174,.94)' : 'rgba(6,26,42,.84)';
+      c.fill();
+      c.lineWidth = 1;
+      c.strokeStyle = 'rgba(255,255,255,.34)';
+      c.stroke();
+      c.fillStyle = hot ? '#22081a' : '#fffdf4';
+      c.fillText(t, x, y + 0.5);
+    }
+    plates9.length = 0;
+    c.restore();
+  }
+  /* every building wears a miniature drawn for this guide.
+   * Miniatures are one file each and load only when they are about to be seen, so the whole state costs no memory. */
+  const G9 = window.LeonidaPlaces || { x: [], n: {}, r: {}, c: {}, e: [], gone: [], i: {}, l: {}, s: {} },
+    enter9 = new Set(G9.e),
+    lost9 = new Set(G9.gone),
+    anon9 = G9.u || new Set();
+  const mini9 = (id) => G9.i[id] || G9.l[id] || G9.s[id];
+  function own9t(p) {
+    const m = G9.i[p[0]] || (p[1].startsWith('landmark-') && G9.l[p[0]]);
+    return (
+      m ||
+      (MARKS9.p[p[0]] ??
+        (p[1].startsWith('landmark-') ? G9.s[p[0]] : p[1].startsWith('cards-') ? 'c:' + p[0] : undefined))
+    );
+  }
+  const files9 = new Map();
+  let busy9 = 0;
+  function file9(src) {
+    let i = files9.get(src);
+    if (i) {
+      files9.delete(src);
+      files9.set(src, i);
+      return i.complete && i.naturalWidth ? i : null;
+    }
+    if (busy9 > 48) return null;
+    busy9++;
+    i = new Image();
+    i.decoding = 'async';
+    const done = () => {
+      busy9--;
+      wake9();
+    };
+    i.onload = done;
+    i.onerror = done;
+    i.src = src;
+    files9.set(src, i);
+    if (files9.size > 1100) files9.delete(files9.keys().next().value);
+    return null;
+  }
+  function house9(host, p) {
+    const r = G9.r[p[0]],
+      land = p[1].startsWith('landmark-');
+    if (enter9.has(p[0])) host.append(el('p', 'enter9', renderLabel('Se puede entrar')));
+    if (r) {
+      const d = el('div', 'real9');
+      d.append(
+        el('small', '', renderLabel('El sitio real en que se inspira')),
+        el('b', '', r[0] || r[1].split(',')[0]),
+        el('span', '', r[0] ? r[1] : r[1].split(',').slice(1).join(',').trim()),
+      );
+      if (lost9.has(p[0])) d.append(el('em', '', renderLabel('En la vida real ya lo derribaron.')));
+      d.append(
+        ref8(renderLabel('Verlo en Google Maps'), 'https://www.google.com/maps/search/?api=1&query=' + r[2] + ',' + r[3]),
+      );
+      host.append(d);
+    }
+    if (land) {
+      const t = G9.l[p[0]]
+        ? renderLabel('Icono dibujado a partir del edificio real.')
+        : G9.s[p[0]] && MARKS9.p[p[0]] === undefined
+          ? renderLabel('Icono orientativo: imita los edificios de su zona.')
+          : '';
+      if (t) host.append(el('small', 'guess9', t));
+    }
+  }
+
+  /* collector cards without their own hero: the team emblem, the real name and a frame in the metal of that edition */
+  const decks9 = new Map();
+  function deck9(id) {
+    if (decks9.has(id)) return decks9.get(id);
+    const p = map8by.get(id),
+      art = p && file9('iconos/' + p[1] + '.webp');
+    if (!art) return null;
+    const c = document.createElement('canvas');
+    c.width = c.height = 192;
+    const g = c.getContext('2d'),
+      tone = edition9(p) || '#f4efe2',
+      X = 35,
+      Y = 8,
+      W = 122,
+      H = 176;
+    g.imageSmoothingQuality = 'high';
+    g.save();
+    g.translate(96, 96);
+    g.rotate(-0.05);
+    g.translate(-96, -96);
+    g.beginPath();
+    g.roundRect(X - 5, Y - 5, W + 10, H + 10, 15);
+    g.fillStyle = '#fff';
+    g.fill();
+    const m = g.createLinearGradient(X, Y, X + W, Y + H);
+    for (const [q, k] of [
+      [0, 0.55],
+      [0.28, 0],
+      [0.5, 0.62],
+      [0.72, 0],
+      [1, 0.35],
+    ])
+      m.addColorStop(q, mix9(tone, k));
+    g.beginPath();
+    g.roundRect(X, Y, W, H, 11);
+    g.fillStyle = m;
+    g.fill();
+    g.beginPath();
+    g.roundRect(X + 8, Y + 8, W - 16, H - 46, 7);
+    const b = g.createLinearGradient(0, Y, 0, Y + H);
+    b.addColorStop(0, '#12304a');
+    b.addColorStop(1, '#07182a');
+    g.fillStyle = b;
+    g.fill();
+    g.save();
+    g.clip();
+    g.globalAlpha = 0.3;
+    g.fillStyle = tone;
+    g.beginPath();
+    g.arc(96, Y + 70, 58, 0, 7);
+    g.fill();
+    g.globalAlpha = 1;
+    g.drawImage(art, X + 6, Y + 12, W - 12, W - 12);
+    g.restore();
+    const full = p[4].split(' · ')[0].split(' - ')[0],
+      words = full
+        .replace(/\b(Jr\.|II|III)$/, '')
+        .trim()
+        .split(' '),
+      name = (words.length > 1 && !/^(the|mr|dr)/i.test(words[0]) ? words.at(-1) : full).toUpperCase();
+    g.beginPath();
+    g.roundRect(X + 8, Y + H - 33, W - 16, 25, 6);
+    g.fillStyle = 'rgba(6,20,34,.93)';
+    g.fill();
+    let z = 17;
+    do {
+      g.font = '800 ' + z + 'px "Segoe UI Variable Display","Segoe UI",system-ui,sans-serif';
+      z--;
+    } while (z > 8 && g.measureText(name).width > W - 24);
+    g.fillStyle = '#fffdf4';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText(name, 96, Y + H - 20);
+    g.restore();
+    decks9.set(id, c);
+    return c;
+  }
+  function mix9(hex, k) {
+    const v = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+    return 'rgb(' + v.map((a) => Math.round(a + (255 - a) * k)).join(',') + ')';
+  }
+  function cardSign9(id) {
+    const s = el('span', 'sign81 sign9 shop9'),
+      put = () => {
+        const c = deck9(id);
+        if (c) {
+          const m = document.createElement('canvas');
+          m.width = m.height = 192;
+          m.getContext('2d').drawImage(c, 0, 0);
+          m.setAttribute('aria-hidden', 'true');
+          s.replaceChildren(m);
+          return true;
+        }
+      };
+    if (!put()) {
+      let n = 0;
+      const t = setInterval(() => {
+        if (put() || ++n > 40) clearInterval(t);
+      }, 120);
+    }
+    return s;
+  }
+  /* a short outing around the next mission: what is still pending nearby, in walking order */
+  const near9 = { ids: new Set(), list: [], key: '' };
+  const NEAR9 = [
+    ['standout-vehicles', 2],
+    ['unique-weapons', 2],
+    ['clothing-pickups', 2],
+    ['hidden-packages', 2],
+    ['easter-eggs', 2],
+    ['cards', 2],
+    ['yellow-loot-boxes', 2],
+    ['stunt-jumps', 2],
+    ['cocaine-flamingos', 2],
+    ['messages-in-bottles', 1],
+    ['sights', 1],
+    ['safes', 1],
+    ['doubloons', 1],
+    ['meteorites', 1],
+  ];
+  function outing9(x) {
+    const xy = M9.z[x.zone];
+    if (!xy) return [];
+    const rank = new Map(NEAR9.map(([k, n], i) => [k, [i, n]])),
+      kin = (p) => (p[1].startsWith('cards-') ? 'cards' : p[1]),
+      far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+    const pool = A8.points
+      .filter((p) => rank.has(kin(p)) && !found81(p) && !flag8(p).d)
+      .map((p) => ({ p, d: far([p[2], p[3]], xy) }))
+      .filter((q) => q.d < 2600)
+      .sort((a, b) => a.d + rank.get(kin(a.p))[0] * 70 - (b.d + rank.get(kin(b.p))[0] * 70));
+    const used = {},
+      pick = [];
+    for (const q of pool) {
+      const k = kin(q.p);
+      if ((used[k] || 0) >= rank.get(k)[1]) continue;
+      used[k] = (used[k] || 0) + 1;
+      pick.push(q.p);
+      if (pick.length === 8) break;
+    }
+    const out = [];
+    let at = xy;
+    while (pick.length) {
+      let b = 0;
+      pick.forEach((p, i) => {
+        if (far([p[2], p[3]], at) < far([pick[b][2], pick[b][3]], at)) b = i;
+      });
+      const p = pick.splice(b, 1)[0];
+      out.push([p, far([p[2], p[3]], at)]);
+      at = [p[2], p[3]];
+    }
+    return out;
+  }
+  function refreshNear9(x) {
+    near9.list = outing9(x);
+    near9.ids = new Set(near9.list.map((q) => q[0][0]));
+    return near9.list;
+  }
+  const metres9 = (m) =>
+    m < 950 ? Math.round(m / 10) * 10 + ' m' : (m / 1000).toFixed(1).replace('.', (english ? '.' : ',')) + ' km';
+  function outingCard9(x) {
+    const l = refreshNear9(x);
+    if (l.length < 3) return null;
+    const s = el('section', 'ruta9'),
+      h = el('div', 'rh9'),
+      t = el('div');
+    s.setAttribute('aria-label', renderLabel('Ruta corta'));
+    t.append(
+      el('small', '', renderLabel('De camino a «') + name9(x)[0] + renderLabel('»')),
+      el('h3', '', l.length + renderLabel(' paradas pendientes cerca')),
+      el(
+        'p',
+        '',
+        zoneName(x.zone) +
+          ' · ' +
+          metres9(l.reduce((a, q) => a + q[1], 0)) +
+          renderLabel(' en línea recta, en orden de cercanía'),
+      ),
+    );
+    h.append(
+      t,
+      button(
+        renderLabel('Ver la ruta en el mapa'),
+        () => {
+          atlas8('', '', 'near');
+          requestAnimationFrame(() =>
+            [...document.querySelectorAll('#detail button')]
+              .find((b) => b.textContent === renderLabel('Ajustar'))
+              ?.click(),
+          );
+        },
+        'go9',
+      ),
+    );
+    const o = el('ol', 'stops9r');
+    for (const [p, d] of l) {
+      const li = el('li'),
+        b = button('', () => atlas8('', p[0])),
+        w = el('span'),
+        i = own9t(p);
+      b.append(i !== undefined ? tileSign9(i) : pointIcon9(p));
+      w.append(el('b', '', p[4]), el('small', '', A8.categories[p[1]][0] + ' · ' + metres9(d)));
+      b.append(w);
+      li.append(b);
+      o.append(li);
+    }
+    s.append(h, o);
+    return s;
+  }
+  const CODE9 = new Map(Object.entries(window.LeonidaSafeCodes));
+  /* What closes with a mission, and the safe codes other players published. Marks use the same store as «Única vez». */
+  const closes9 = (id) =>
+    U9.u.filter((u) => u.fin === id && !gotU9(u.id)).sort((a, b) => order9(a.m) - order9(b.m));
+  const called9 = (id) => missionName9(id);
+  function row9(u, paint) {
+    const r = el('li'),
+      t = el('details'),
+      s = el('summary');
+    s.append(sign9u(u.tipo, u.p));
+    const w = el('span');
+    w.append(
+      el('b', '', u.t),
+      el(
+        'small',
+        '',
+        KIND9[u.tipo][0] +
+          ' · ' +
+          (u.f.length > 1 ? renderLabel('según ') + u.f.length + renderLabel(' guías') : renderLabel('según una sola guía')),
+      ),
+    );
+    s.append(w);
+    t.append(s, el('p', '', u.como));
+    if (u.da) t.append(el('p', 'u9g', u.da));
+    if (u.p) t.append(pinGo9(u.p));
+    r.append(
+      t,
+      button(
+        renderLabel('Ya lo hice'),
+        () => {
+          if (guardarExtra8('finalUnico9' + u.id, { o: true })) paint();
+        },
+        'did9',
+      ),
+    );
+    return r;
+  }
+  function before9(x) {
+    const ids = [x.id].filter((id) => byId.has(id) && !isDone9(id)),
+      box = el('section', 'stop9');
+    box.setAttribute('aria-label', renderLabel('Antes de seguir'));
+    const paint = () => {
+      box.replaceChildren();
+      const l = ids.map((id) => [id, closes9(id)]).filter((q) => q[1].length);
+      if (!l.length) {
+        box.remove();
+        return;
+      }
+      const h = el('div', 'sth9'),
+        n = l.reduce((a, q) => a + q[1].length, 0);
+      h.append(
+        el('small', '', renderLabel('Antes de seguir')),
+        el(
+          'h3',
+          '',
+          n === 1
+            ? renderLabel('1 cosa se cierra con lo que tienes disponible')
+            : n + renderLabel(' cosas se cierran con lo que tienes disponible'),
+        ),
+        el(
+          'p',
+          '',
+          renderLabel('Las misiones no se repiten. No hace falta nada de esto para el 100 % ni para el platino.'),
+        ),
+      );
+      box.append(h);
+      for (const [id, q] of l) {
+        const g = el('div', 'stg9'),
+          o = el('ul');
+        g.append(el('h4', '', renderLabel('Al terminar «') + called9(id) + renderLabel('»')));
+        for (const u of q) o.append(row9(u, paint));
+        g.append(
+          o,
+          button(renderLabel('Abrir misión ') + id.slice(1), () => show(id)),
+        );
+        box.append(g);
+      }
+    };
+    paint();
+    return box.childElementCount ? box : null;
+  }
+  /* after marking a mission as done: was anything left behind? */
+  function asked9(id) {
+    const l = closes9(id);
+    if (!l.length || !isDone9(id)) return;
+    document.querySelector('.toast9')?.remove();
+    const t = el('div', 'toast9');
+    t.setAttribute('role', 'status');
+    const i = el('img');
+    i.src = 'iconos/menu/unica.webp';
+    i.alt = '';
+    t.append(
+      i,
+      el(
+        'p',
+        '',
+        l.length === 1
+          ? renderLabel('Con esta misión se cierra 1 cosa que no tienes marcada.')
+          : renderLabel('Con esta misión se cierran ') + l.length + renderLabel(' cosas que no tienes marcadas.'),
+      ),
+      button(
+        renderLabel('Revisar'),
+        () => {
+          t.remove();
+          review9(id);
+        },
+        'go9',
+      ),
+      button(renderLabel('Cerrar'), () => t.remove()),
+    );
+    document.body.append(t);
+  }
+  function review9(id) {
+    const d = el('dialog', 'proof9 rev9'),
+      o = el('ul');
+    d.append(
+      el('h3', '', renderLabel('¿Conseguiste esto antes de «') + called9(id) + renderLabel('»?')),
+      o,
+      button(renderLabel('Listo'), () => d.close(), 'go9'),
+    );
+    const paint = () => {
+      const l = closes9(id);
+      o.replaceChildren();
+      if (!l.length) {
+        d.close();
+        return;
+      }
+      for (const u of l) o.append(row9(u, paint));
+    };
+    d.addEventListener('click', (e) => {
+      if (e.target === d) d.close();
+    });
+    d.addEventListener('close', () => d.remove());
+    document.body.append(d);
+    d.showModal();
+    paint();
+  }
+  /* safe codes, on their own points */
+  function code9(host, p) {
+    const c = CODE9.get(p[0]);
+    if (!c) return;
+    const d = el('div', 'code9');
+    d.append(el('small', '', renderLabel('Código de la caja')));
+    const n = el('strong', '', c[0].split('').join(' '));
+    n.setAttribute('aria-label', renderLabel('Código ') + c[0]);
+    d.append(n);
+    if (c[1]) d.append(el('b', '', c[1]));
+    d.append(
+      el(
+        'p',
+        '',
+        renderLabel('Lo publican otros jugadores y no está probado en tu partida. Algunas de estas cajas están en sitios con gente armada.'),
+      ),
+    );
+    const s = el('p', 'u9src', renderLabel('Fuente: '));
+    s.append(ref8(renderLabel('GTAVIMap, de jeanropke'), 'https://jeanropke.github.io/GTAVIMap/'));
+    d.append(s);
+    host.append(d);
+  }
   const ICON9 = {
     t: 112,
     c: 12,
@@ -4002,6 +4564,35 @@
     pic.setAttribute('aria-label', renderLabel('Misiones con foto'));
     glyph(pic, 'M4 7h4l1.6-2.2h4.8L16 7h4v12H4ZM12 10a3.4 3.4 0 1 0 0 6.8a3.4 3.4 0 0 0 0-6.8Z');
     box.append(pic);
+    const full = button(
+      '',
+      () => {
+        const d = media.closest('dialog');
+        if (!d) {
+          atlas8();
+          requestAnimationFrame(() => document.querySelector('#detail .full9')?.click());
+          return;
+        }
+        const on = d.classList.toggle('wide9');
+        store9.set('grande', on);
+        setState(full, on);
+        full.title = on ? renderLabel('Volver al tamaño normal') : renderLabel('Pantalla completa');
+        full.setAttribute('aria-label', full.title);
+      },
+      'full9',
+    );
+    full.title = renderLabel('Pantalla completa');
+    full.setAttribute('aria-label', renderLabel('Pantalla completa'));
+    glyph(full, 'M4 9V4H9M15 4H20V9M20 15V20H15M9 20H4V15');
+    box.prepend(full);
+    requestAnimationFrame(() => {
+      const d = media.closest('dialog');
+      if (d) {
+        const on = !!store9.get('grande', false);
+        d.classList.toggle('wide9', on);
+        setState(full, on);
+      }
+    });
     mark();
     media.append(box);
   }
@@ -4071,9 +4662,45 @@
     }
     const at = spot9.get(id);
     if (!at) return false;
+    /* a shop or a named thing shows its own tile; a group shows the tile of its leading kind once the map is close enough */
+    let own;
+    if (n === 1) own = own9t(p);
+    else if (items && (mag > 7 || n < 12)) {
+      const q = items.find((v) => v[1] === id && own9t(v) !== undefined);
+      if (q) own = own9t(q);
+    }
+    const house = typeof own === 'string' && own[1] !== ':',
+      art = own === undefined ? null : tile9(own, highlight || mag > 16),
+      ring = n === 1 && !(typeof own === 'string') && edition9(p);
     const done = n === 1 && found81(p),
       seen = n === 1 && flag8(p).d,
-      s = highlight ? 58 : n > 1 ? (mag < 2.4 ? 31 : 37) : mag > 16 ? 44 : 38,
+      s = highlight
+        ? art
+          ? house
+            ? 98
+            : 84
+          : 58
+        : n > 1
+          ? mag < 2.4
+            ? 31
+            : art
+              ? house
+                ? 48
+                : 44
+              : 37
+          : art
+            ? mag > 16
+              ? house
+                ? 70
+                : 60
+              : mag > 6
+                ? house
+                  ? 54
+                  : 48
+                : 42
+            : mag > 16
+              ? 44
+              : 38,
       T = ICON9.t;
     c.save();
     c.imageSmoothingQuality = 'high';
@@ -4090,9 +4717,26 @@
     c.shadowBlur = highlight ? 13 : 6;
     c.shadowOffsetY = highlight ? 5 : 2.5;
     if (done) c.globalAlpha = 0.62;
-    c.drawImage(sprite9, at[0], at[1], T, T, x - s / 2, y - s / 2, s, s);
+    if (art) c.drawImage(art[0], art[1], art[2], art[3], art[3], x - s / 2, y - s / 2, s, s);
+    else c.drawImage(sprite9, at[0], at[1], T, T, x - s / 2, y - s / 2, s, s);
     c.shadowColor = 'transparent';
     c.globalAlpha = 1;
+    if (ring) {
+      c.beginPath();
+      c.arc(x + s * 0.34, y + s * 0.32, 7, 0, 7);
+      c.fillStyle = ring;
+      c.fill();
+      c.lineWidth = 2;
+      c.strokeStyle = '#fffdf4';
+      c.stroke();
+    }
+    if (n === 1 && (highlight || (mag > 26 && !anon9.has(p[0]))))
+      plates9.push([
+        x,
+        y + s / 2 + 11,
+        pointName8(p).split(/ [-–] (?=[A-Z])/)[0],
+        highlight ? 2 : 0,
+      ]);
     if (n > 1) {
       c.font = '800 11px "Segoe UI",system-ui,sans-serif';
       const t = number(n),
@@ -6096,6 +6740,8 @@
     plate.append(acts);
     hero.append(film9(id), el('div', 'veil9'), fig, plate);
     host.append(hero);
+    const only = here9(x);
+    if (only) host.append(only);
     /* key moments */
     const l = shots9(id);
     if (l.length && remote83()) {
@@ -6199,10 +6845,12 @@
       [cover] = info9(x.id),
       u = real9(x.id)[cover];
     pic.append(poster9(x.id));
-    if (u && l.length && remote83()) pic.append(photo9(u));
-    const own = el('span', 'own9');
-    own.append(poster9(x.id));
-    pic.append(own, el('span', 'no9', x.id.slice(1)));
+    if (u && l.length && remote83()) {
+      const real = el('span', 'real9i');
+      real.append(photo9(u));
+      pic.append(real);
+    }
+    pic.append(el('span', 'no9', x.id.slice(1)));
     if (r.status === 'done') pic.append(el('span', 'ok9', '✓'));
     const n = D.details[x.id].steps.length,
       cap = el('div', 'cap9');
@@ -6264,7 +6912,11 @@
     const x = next9(),
       r = current(x.id),
       n = D.details[x.id].steps.length,
-      key = x.id + r.checked.join() + mList81.filter((y) => current(y.id).status === 'done').length;
+      key =
+        x.id +
+        r.checked.join() +
+        mList81.filter((y) => current(y.id).status === 'done').length +
+        soonList9().length;
     if (box?.dataset.key === key) return;
     const fresh = el('section', 'home9');
     fresh.id = 'home9';
@@ -6321,7 +6973,9 @@
     const dock = el('nav', 'dock9');
     dock.setAttribute('aria-label', renderLabel('Accesos'));
     for (const [name, sub, ic, id] of [
-      [renderLabel('Mapa 3D'), renderLabel('10.777 puntos'), 'base-jumps', 'map3d83'],
+      [renderLabel('Única vez'), renderLabel('Perdibles y secretos'), 'easter-eggs', () => unicos9('ahora')],
+      [renderLabel('Galería oficial'), renderLabel('307 capturas'), 'sights', () => gallery9()],
+      [renderLabel('Mapa 3D'), number(A8.points.length) + ' ' + renderLabel('puntos'), 'base-jumps', 'map3d83'],
       [renderLabel('Misiones'), renderLabel('200 fichas visuales'), 'mission-story', 'roll83'],
       [renderLabel('Recorrido'), renderLabel('1.007 objetivos'), 'trophy', 'goStory8'],
       [renderLabel('Finales'), renderLabel('Decisiones · spoilers'), 'secret', 'goEnd8'],
@@ -6330,10 +6984,23 @@
       [renderLabel('Mapa plano'), renderLabel('Calles y zonas'), 'sights', 'goMap8'],
       [renderLabel('Lista del mapa'), renderLabel('Todo por nombre'), 'hidden-packages', 'pins82'],
     ]) {
-      const b = button('', () => $(id).click()),
+      const b = button('', () => (typeof id === 'function' ? id() : $(id).click())),
         i = el('img');
-      i.src =
-        'iconos/' + (spot9.has(ic) || /^mission|^trophy|^secret/.test(ic) ? ic : 'easter-eggs') + '.webp';
+      const own = {
+        'Única vez': 'unica',
+        'Galería oficial': 'galeria',
+        'Mapa 3D': 'mapa3d',
+        Misiones: 'misiones',
+        Recorrido: 'recorrido',
+        Finales: 'finales',
+        'Objetivo 100 %': 'cien',
+        Sigilo: 'sigilo',
+        'Mapa plano': 'plano',
+        'Lista del mapa': 'lista',
+      }[rawChoice(name)];
+      i.src = own
+        ? 'iconos/menu/' + own + '.webp'
+        : 'iconos/' + (spot9.has(ic) || /^mission|^trophy|^secret/.test(ic) ? ic : 'easter-eggs') + '.webp';
       i.alt = '';
       i.width = i.height = 54;
       const w = el('span');
@@ -6362,6 +7029,12 @@
       row.append(b);
     }
     fresh.append(go);
+    const soon = soon9();
+    const stop = before9(x);
+    if (stop) fresh.append(stop);
+    if (soon) fresh.append(soon);
+    const out9 = outingCard9(x);
+    if (out9) fresh.append(out9);
     fresh.append(dock, row);
     if (box) box.replaceWith(fresh);
     else main.prepend(fresh);
@@ -6467,6 +7140,547 @@
     x.focus({ preventScroll: true });
   }
 
+  const U9 = window.LeonidaOnce,
+    GAL9 = window.LeonidaGallery;
+  /* «Única vez»: everything that closes behind you, plus secrets, encounters, one-off guns and cars.
+   * Written for this guide from the sources listed in U9.f. Marks live in the same backup as the rest of the progress. */
+  const KIND9 = {
+    guardado: [renderLabel('Copia de partida'), 'safehouses'],
+    dinero: [renderLabel('Dinero'), 'banks'],
+    arma: [renderLabel('Arma única'), 'unique-weapons'],
+    ropa: [renderLabel('Ropa'), 'clothing-pickups'],
+    coche: [renderLabel('Coche'), 'standout-vehicles'],
+    mision: [renderLabel('Misión con plazo'), 'mission-stranger'],
+    escena: [renderLabel('Escena'), 'secret'],
+    objeto: [renderLabel('Objeto'), 'hidden-packages'],
+    decision: [renderLabel('Decisión'), 'mission-optional'],
+    lectura: [renderLabel('Lectura'), 'style-magazines'],
+    mejora: [renderLabel('Mejora'), 'trophy'],
+    secreto: [renderLabel('Secreto'), 'easter-eggs'],
+    encuentro: [renderLabel('Encuentro'), 'random-events'],
+  };
+  const CAPS9 = [renderLabel('Prólogo'), renderLabel('Capítulo 1'), renderLabel('Capítulo 2'), renderLabel('Capítulo 3'), renderLabel('Capítulo 4'), renderLabel('Capítulo 5')],
+    DOOR9 = ['m2', 'm33', 'm62', 'm100', 'm139', 'm149'];
+  const artS9 = new Set([...U9.s.map((x) => x.id), 'x1', 'x2']);
+  for (const p of A8.points)
+    if (p[1] === 'random-events' && U9.e[p[4]]) {
+      p.es9 = U9.e[p[4]];
+      if (p.es9[0] !== p[4]) p[4] = p.es9[0] + ' · ' + p[4];
+    }
+  const isDone9 = (id) => current(id).status === 'done';
+  const gotU9 = (id) => {
+    const v = memory.extras8['finalUnico9' + id]?.value;
+    return v ? !!v.o : false;
+  };
+  function chapterNow9() {
+    const x = mList81.find((q) => (english ? /^Ch|^Pro/ : /^Cap|^Pró/).test(chapter82(q)) && !isDone9(q.id));
+    return x ? Math.max(0, CAPS9.indexOf(chapter82(x))) : 5;
+  }
+  const order9 = (id) => (id ? +id.slice(1) : 999);
+  function stateU9(x, cap = chapterNow9()) {
+    return gotU9(x.id)
+      ? 'hecho'
+      : x.fin && isDone9(x.fin)
+        ? 'cerrado'
+        : x.cap > cap
+          ? 'luego'
+          : x.fin
+            ? 'ahora'
+            : 'abierto';
+  }
+  const missionName9 = (id) => (byId.has(id) ? name9(byId.get(id))[0] : '');
+  function soonList9() {
+    const cap = chapterNow9();
+    return U9.u
+      .filter((x) => stateU9(x, cap) === 'ahora')
+      .sort((a, b) => order9(a.fin) - order9(b.fin) || order9(a.m) - order9(b.m));
+  }
+  function sign9u(t, p) {
+    const k = KIND9[t][1],
+      i = el('img'),
+      n = p ? MARKS9.p[p] : undefined;
+    if (n !== undefined) {
+      i.src = tileSrc9(n);
+      i.alt = '';
+      i.width = i.height = 48;
+      i.loading = 'lazy';
+      i.className = 'ownTile9';
+      return i;
+    }
+    i.src = 'iconos/' + (spot9.has(k) || /^mission|^trophy|^secret/.test(k) ? k : 'easter-eggs') + '.webp';
+    i.alt = '';
+    i.width = i.height = 34;
+    i.loading = 'lazy';
+    return i;
+  }
+  function pinGo9(id, label = renderLabel('Ver en el mapa')) {
+    return button(label, () => atlas8('', id));
+  }
+  function cardU9(x, paint, bare) {
+    const st = stateU9(x),
+      c = el('article', 'u9c ' + st),
+      pic = el('div', 'u9p'),
+      src = artS9.has(x.id) ? x.id : x.m || x.fin;
+    if (src && !bare) pic.append(poster9(src));
+    else pic.classList.add('bare9');
+    pic.append(sign9u(x.tipo, x.p));
+    const b = el('div', 'u9b'),
+      chips = el('div', 'u9k');
+    chips.append(el('span', '', KIND9[x.tipo][0]));
+    if (x.fin) {
+      const n = missionName9(x.fin);
+      chips.append(
+        el(
+          'span',
+          'lim9',
+          st === 'cerrado' ? renderLabel('Cerró con ') + n : x.fin === x.m ? renderLabel('Durante ') + n : renderLabel('Antes de terminar ') + n,
+        ),
+      );
+    } else if (x.cap > 0)
+      chips.append(el('span', '', x.cap > 1 ? renderLabel('Desde el capítulo ') + x.cap : renderLabel('Desde el principio')));
+    if (x.f.length === 1 && x.tipo !== 'arma') chips.append(el('span', 'one9', renderLabel('Lo cuenta una sola guía')));
+    b.append(chips, el('h4', '', x.t), el('p', '', x.como));
+    if (x.da) {
+      const g = el('p', 'u9g');
+      g.append(el('b', '', renderLabel('Te llevas')), document.createTextNode(x.da));
+      b.append(g);
+    }
+    const acts = el('div', 'u9a'),
+      on = gotU9(x.id);
+    const t = button(
+      on ? renderLabel('✓ Conseguido') : renderLabel('Marcar'),
+      () => {
+        if (guardarExtra8('finalUnico9' + x.id, { o: !on }))
+          paint ? paint() : c.replaceWith(cardU9(x, null, bare));
+      },
+      'grab9' + (on ? ' on' : ''),
+    );
+    setState(t, on);
+    acts.append(t);
+    if (x.p) acts.append(pinGo9(x.p));
+    if (x.m) acts.append(button(renderLabel('Misión ') + x.m.slice(1), () => show(x.m)));
+    b.append(acts);
+    c.append(pic, b);
+    return c;
+  }
+  function gridU9(l, paint, plain) {
+    const g = el('div', 'u9grid'),
+      seen = new Set();
+    for (const x of l) {
+      const k = artS9.has(x.id) ? x.id : x.m || x.fin;
+      g.append(cardU9(x, paint, plain || seen.has(k)));
+      seen.add(k);
+    }
+    return g;
+  }
+  const tabU9 = { now: 'ahora', text: '' };
+  function unicos9(tab) {
+    if (tab) tabU9.now = tab;
+    const host = modal(renderLabel('Única vez'), 'unicos'),
+      box = el('div', 'unico9');
+    host.append(box);
+    const paint = () => {
+      const cap = chapterNow9(),
+        all = [...U9.u, ...U9.s, ...U9.a],
+        got = all.filter((x) => gotU9(x.id)).length,
+        y = host.closest('dialog')?.scrollTop || 0;
+      box.replaceChildren();
+      const hero = el('section', 'u9hero'),
+        img = poster9('x1'),
+        w = el('div');
+      img.loading = 'eager';
+      const soon = soonList9(),
+        door = missionName9(DOOR9[cap]);
+      w.append(
+        el('p', 'num9', CAPS9[cap] + renderLabel(' · lo que se cierra detrás de ti')),
+        el(
+          'h3',
+          '',
+          soon.length
+            ? (soon.length === 1
+                ? renderLabel('Te queda 1 cosa antes de «')
+                : renderLabel('Te quedan ') + soon.length + renderLabel(' cosas antes de «')) +
+                door +
+                renderLabel('»')
+            : renderLabel('Nada urgente en este capítulo'),
+        ),
+        el(
+          'p',
+          '',
+          renderLabel('No se pueden repetir misiones. Nada de esto es obligatorio para el 100 % ni para el platino, pero una vez pasas la puerta no vuelve.'),
+        ),
+      );
+      const bar = el('progress');
+      bar.max = all.length;
+      bar.value = got;
+      bar.setAttribute('aria-label', got + renderLabel(' de ') + all.length);
+      w.append(bar, el('small', '', got + renderLabel(' de ') + all.length + renderLabel(' conseguidas')));
+      hero.append(img, w);
+      box.append(hero);
+      const nav = el('nav', 'u9tabs');
+      nav.setAttribute('aria-label', renderLabel('Secciones'));
+      w.append(button(renderLabel('Verlo todo en el mapa'), () => atlas8('', '', 'once'), 'heroBtn9'));
+      for (const [k, n] of [
+        ['ahora', renderLabel('Ahora · ') + soon.length],
+        ['capitulos', renderLabel('Por capítulo')],
+        ['secretos', renderLabel('Secretos')],
+        ['encuentros', renderLabel('Encuentros')],
+        ['armas', renderLabel('Armas únicas')],
+        ['coches', renderLabel('Coches únicos')],
+      ]) {
+        const b = button(n, () => {
+          tabU9.now = k;
+          paint();
+        });
+        setState(b, tabU9.now === k);
+        nav.append(b);
+      }
+      box.append(nav);
+      const pane = el('div', 'u9pane');
+      box.append(pane);
+      ({
+        ahora() {
+          if (soon.length)
+            for (const f of [...new Set(soon.map((x) => x.fin))])
+              pane.append(
+                el('h3', 'u9h', renderLabel('Antes de terminar «') + missionName9(f) + renderLabel('»')),
+                gridU9(
+                  soon.filter((x) => x.fin === f),
+                  paint,
+                ),
+              );
+          else
+            pane.append(
+              el('p', 'note', renderLabel('Cuando empieces otro capítulo, aquí saldrá lo que se puede perder.')),
+            );
+          const shut = U9.u.filter((x) => stateU9(x, cap) === 'cerrado');
+          if (shut.length) {
+            const s = section(renderLabel('Ventanas ya cerradas · ') + shut.length);
+            s.append(el('p', 'sub8', renderLabel('Si alguna la conseguiste, márcala.')), gridU9(shut, paint));
+            pane.append(s);
+          }
+        },
+        capitulos() {
+          CAPS9.forEach((n, k) => {
+            const l = U9.u.filter((x) => x.cap === k),
+              s = section(
+                n +
+                  ' · ' +
+                  l.filter((x) => gotU9(x.id)).length +
+                  renderLabel(' de ') +
+                  l.length +
+                  (k > cap ? renderLabel(' · con spoilers') : ''),
+                k === cap,
+              );
+            s.className = 'u9cap';
+            const r = el('p', 'door9');
+            r.append(
+              el('b', '', renderLabel('Punto sin retorno: ')),
+              document.createTextNode(missionName9(DOOR9[k])),
+              ' ',
+              button(renderLabel('Abrir misión'), () => show(DOOR9[k])),
+            );
+            s.append(r, gridU9(l, paint));
+            pane.append(s);
+          });
+        },
+        secretos() {
+          pane.append(
+            el(
+              'p',
+              'sub8',
+              renderLabel('Escenas ocultas, guiños y misterios con premio. Se pueden hacer cuando quieras desde el capítulo que indica cada uno.'),
+            ),
+            gridU9(
+              U9.s.filter((x) => x.tipo !== 'encuentro'),
+              paint,
+            ),
+          );
+        },
+        encuentros() {
+          pane.append(
+            el(
+              'p',
+              'sub8',
+              renderLabel('No salen en el mapa del juego. Escucha gritos o sirenas y usa la concentración (L3 + R3) para localizarlos.'),
+            ),
+            gridU9(
+              U9.s.filter((x) => x.tipo === 'encuentro'),
+              paint,
+            ),
+          );
+          const by = new Map();
+          for (const p of A8.points)
+            if (p.es9) {
+              const k = p.es9[0];
+              if (!by.has(k)) by.set(k, []);
+              by.get(k).push(p);
+            }
+          pane.append(
+            el(
+              'h3',
+              'u9h',
+              renderLabel('Los ') +
+                by.size +
+                renderLabel(' tipos de encuentro, con sus ') +
+                [...by.values()].reduce((a, l) => a + l.length, 0) +
+                renderLabel(' lugares'),
+            ),
+          );
+          const g = el('div', 'enc9');
+          for (const [n, l] of [...by].sort((a, b) => a[0].localeCompare(b[0], renderLabel('es')))) {
+            const d = el('div'),
+              t = el('div'),
+              left = l.find((p) => !flag8(p).o) || l[0];
+            t.append(
+              el('b', '', n),
+              el('span', '', l[0].es9[1]),
+              el(
+                'small',
+                '',
+                l.length === 1
+                  ? l[0][5] || renderLabel('1 lugar')
+                  : l.length + renderLabel(' lugares · ') + l.filter((p) => flag8(p).o).length + renderLabel(' vistos'),
+              ),
+            );
+            d.append(t, pinGo9(left[0], l.length === 1 ? renderLabel('Ir') : renderLabel('Ir al siguiente')));
+            g.append(d);
+          }
+          pane.append(g);
+        },
+        armas() {
+          const h = el('div', 'u9arm'),
+            i = poster9('x2');
+          h.append(
+            i,
+            el(
+              'p',
+              '',
+              renderLabel('Cada arma única se queda contigo aunque cambies de capítulo: después la sacas gratis de la taquilla de cualquier Ammu-Nation. El juego cuenta 130 variantes; aquí están las ') +
+                U9.a.length +
+                renderLabel(' que no se compran.'),
+            ),
+          );
+          pane.append(h);
+          for (const k of [1, 2, 3, 4, 5]) {
+            const l = U9.a.filter((x) => x.cap === k);
+            if (!l.length) continue;
+            pane.append(el('h3', 'u9h', k === 1 ? renderLabel('Ya puedes ir a por ellas') : renderLabel('Desde el capítulo ') + k));
+            const g = el('div', 'guns9');
+            for (const x of l) {
+              const on = gotU9(x.id),
+                r = el('div', on ? 'on' : ''),
+                t = el('div');
+              t.append(el('b', '', x.t), el('span', '', x.como));
+              if (x.da) t.append(el('small', '', x.da));
+              const a = el('div', 'u9a');
+              const m = button(
+                on ? renderLabel('✓ La tengo') : renderLabel('Marcar'),
+                () => {
+                  if (guardarExtra8('finalUnico9' + x.id, { o: !on })) paint();
+                },
+                'grab9' + (on ? ' on' : ''),
+              );
+              setState(m, on);
+              a.append(m);
+              if (x.p) a.append(pinGo9(x.p, renderLabel('Mapa')));
+              r.append(sign9u('arma', x.p), t, a);
+              g.append(r);
+            }
+            pane.append(g);
+          }
+        },
+        coches() {
+          const l = A8.points.filter((p) => p[1] === 'standout-vehicles'),
+            by = new Map();
+          for (const p of l) {
+            const k = (p[5] || renderLabel('Otros')).split(', ').pop();
+            if (!by.has(k)) by.set(k, []);
+            by.get(k).push(p);
+          }
+          pane.append(
+            el(
+              'p',
+              'sub8',
+              renderLabel('Coches, motos y barcos con pintura o preparación irrepetible. El juego los llama llamativos y cuenta 279; estos ') +
+                l.length +
+                renderLabel(' tienen sitio fijo conocido. Los de tu partida se marcan desde el mapa.'),
+            ),
+          );
+          for (const [k, q] of [...by].sort((a, b) => b[1].length - a[1].length)) {
+            const s = section(k + ' · ' + q.filter((p) => flag8(p).o).length + renderLabel(' de ') + q.length, true),
+              g = el('div', 'cars9');
+            for (const p of q) {
+              const b = button('', () => atlas8('', p[0]), flag8(p).o ? 'on' : ''),
+                i = sign9u('coche', p[0]),
+                t = el('span');
+              t.append(el('b', '', p[4]), el('small', '', p[5]));
+              b.append(i, t, el('em', '', flag8(p).o ? '✓' : renderLabel('Mapa')));
+              g.append(b);
+            }
+            s.append(g);
+            pane.append(s);
+          }
+        },
+      })[tabU9.now]();
+      const src = el('p', 'u9src', renderLabel('Contrastado con '));
+      Object.values(U9.f).forEach(([n, u], i) => {
+        if (i) src.append(' · ');
+        src.append(ref8(n, u));
+      });
+      box.append(src);
+      requestAnimationFrame(() => {
+        const d = host.closest('dialog');
+        if (d) d.scrollTop = y;
+      });
+    };
+    paint();
+  }
+  /* inside each mission: what can only be picked up here */
+  function here9(x) {
+    const l = U9.u.filter((u) => u.m === x.id || u.fin === x.id);
+    if (!l.length) return null;
+    const s = el('section', 'here9'),
+      h = el('div', 'head9');
+    h.append(
+      el('h3', '', renderLabel('No te lo dejes aquí')),
+      el(
+        'small',
+        '',
+        l.some((u) => u.fin === x.id) ? renderLabel('Se cierra al terminar esta misión') : renderLabel('Solo durante un tiempo'),
+      ),
+    );
+    s.append(h, gridU9(l, null, true));
+    return s;
+  }
+  /* front page reminder */
+  function soon9() {
+    const l = soonList9();
+    if (!l.length) return null;
+    const b = button('', () => unicos9('ahora'), 'soon9'),
+      pics = el('span', 'sp9'),
+      w = el('span', 'sw9');
+    for (const x of l.slice(0, 3)) {
+      const k = artS9.has(x.id) ? x.id : x.m || x.fin;
+      pics.append(poster9(k));
+    }
+    w.append(
+      el('small', '', renderLabel('Única vez · ') + CAPS9[chapterNow9()]),
+      el(
+        'strong',
+        '',
+        l.length + (l.length === 1 ? renderLabel(' cosa que se pierde si sigues') : renderLabel(' cosas que se pierden si sigues')),
+      ),
+      el(
+        'span',
+        '',
+        renderLabel('Lo primero: ') +
+          l
+            .slice(0, 2)
+            .map((x) =>
+              /^(El|La|Los|Las|Un|Una|The|An?)\s/.test(x.t)
+                ? x.t.charAt(0).toLowerCase() + x.t.slice(1)
+                : x.t,
+            )
+            .join(renderLabel(' y ')) +
+          '.',
+      ),
+    );
+    b.append(pics, w, el('em', '', renderLabel('Ver lista')));
+    return b;
+  }
+  /* map card */
+  function pointU9(host, p) {
+    if (p.es9) {
+      const d = el('div', 'pt9');
+      d.append(el('b', '', p.es9[0]), el('p', '', p.es9[1]));
+      host.append(d);
+    }
+    const x = [...U9.u, ...U9.s, ...U9.a].find((q) => q.p === p[0]);
+    if (x) host.append(cardU9(x, null, !artS9.has(x.id)));
+  }
+  /* official stills, grouped by place and by person; they stay on their server */
+  const galU9 = (n, big) =>
+    'https://media.gtaboom.com/variants/' + (big ? 1600 : 640) + '/media/images/' + n + '.webp';
+  function gallery9(pick = 'Vice City') {
+    const host = modal(renderLabel('Galería oficial'), 'galeria'),
+      nav = el('nav', 'u9tabs'),
+      grid = el('div', 'gal9'),
+      note = el('p', 'sub8', '');
+    host.append(
+      el(
+        'p',
+        'sub8',
+        renderLabel('Capturas oficiales de Rockstar Games, enlazadas desde GTA BOOM. Toca una para verla grande; necesitan conexión.'),
+      ),
+      nav,
+      note,
+      grid,
+    );
+    const paint = () => {
+      nav.replaceChildren();
+      for (const [k, l] of GAL9) {
+        const b = button(k + ' · ' + l.length, () => {
+          pick = k;
+          paint();
+        });
+        setState(b, k === pick);
+        nav.append(b);
+      }
+      const l = GAL9.find((q) => q[0] === pick)[1];
+      grid.replaceChildren();
+      note.textContent = remote83() ? '' : renderLabel('Sin conexión: las capturas volverán cuando haya internet.');
+      l.forEach((n, i) => {
+        const b = button('', () => big9(l, i, pick), 'shot9');
+        b.setAttribute('aria-label', pick + renderLabel(' · captura ') + (i + 1));
+        const im = el('img', 'photo9');
+        im.alt = '';
+        im.loading = 'lazy';
+        im.decoding = 'async';
+        im.referrerPolicy = 'no-referrer';
+        im.onload = () => im.classList.add('on9');
+        im.onerror = () => b.classList.add('off9');
+        im.src = galU9(n);
+        b.append(im);
+        grid.append(b);
+      });
+    };
+    paint();
+  }
+  function big9(l, i, title) {
+    const d = el('dialog', 'proof9 big9v'),
+      t = el('p'),
+      im = el('img'),
+      bar = el('div', 'u9a');
+    im.referrerPolicy = 'no-referrer';
+    const go = (k) => {
+      i = (k + l.length) % l.length;
+      t.textContent = title + ' · ' + (i + 1) + renderLabel(' de ') + l.length + ' · Rockstar Games';
+      im.alt = t.textContent;
+      im.src = galU9(l[i], true);
+    };
+    bar.append(
+      button(renderLabel('‹ Anterior'), () => go(i - 1)),
+      button(renderLabel('Siguiente ›'), () => go(i + 1)),
+      button(renderLabel('Cerrar'), () => d.close()),
+    );
+    d.append(t, im, bar);
+    d.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') go(i - 1);
+      if (e.key === 'ArrowRight') go(i + 1);
+    });
+    d.addEventListener('click', (e) => {
+      if (e.target === d) d.close();
+    });
+    d.addEventListener('close', () => d.remove());
+    document.body.append(d);
+    go(i);
+    d.showModal();
+  }
+  /* points that exist only once: one-time finds, secrets, unique weapons, cars and clothes */
+  const once9 = new Set([...U9.u, ...U9.s, ...U9.a].map((x) => x.p).filter(Boolean));
+  for (const p of A8.points)
+    if (['standout-vehicles', 'unique-weapons', 'clothing-pickups'].includes(p[1])) once9.add(p[0]);
   // Heavy map layers are shared across the home preview and full map.
   const layerRequests = new Map();
   function atlas8(type = '', selected = '', preset = '', inline = false, at = null) {
@@ -6502,6 +7716,10 @@
         ['saved', renderLabel('Favoritos')],
         ['route', renderLabel('Mi recorrido')],
         ['photo', renderLabel('Con captura')],
+        ['once', renderLabel('Únicos y perdibles')],
+        ...(near9.ids.size ? [['near', renderLabel('Cerca de mi próxima misión')]] : []),
+        ['code', renderLabel('Cajas fuertes con código')],
+        ['enter', renderLabel('Edificios donde puedes entrar')],
         ['files', renderLabel('Datos del juego')],
       ],
       preset,
@@ -7246,6 +8464,7 @@
           }
         }
       }
+      plates9draw(c);
       const quantity = (n, word) => {
         if (!english) return number(n) + ' ' + word + (n === 1 ? '' : 's');
         const label = { punto: n === 1 ? 'location' : 'locations', visitado: 'visited', conseguido: 'collected' };
@@ -7266,6 +8485,19 @@
       cx = -3740;
       cy = 700;
       mag = 1;
+      if (mode.value === 'near' && data.length > 3) {
+        const q = (k, f) => {
+            const v = data.map((p) => p[k]).sort((a, b) => a - b);
+            return v[Math.floor((v.length - 1) * f)];
+          },
+          a = q(2, 0.04),
+          b = q(2, 0.96),
+          d = q(3, 0.04),
+          e = q(3, 0.96);
+        cx = (a + b) / 2;
+        cy = (d + e) / 2;
+        mag = clamp(Math.min(15040 / ((b - a) * 1.3), 20480 / ((e - d) * 1.3)), 1, 18);
+      }
       if (depth82) {
         yaw82 = 0;
         tilt82 = 38;
@@ -7544,6 +8776,7 @@
         const [x, y] = pos8(currentP[2], currentP[3]);
         badge(currentP, x, y, 1, true);
       }
+      plates9draw(c);
       let visited = 0;
       let collected = 0;
       for (const point of data) {
@@ -7569,7 +8802,7 @@
         b = button('', (event) => choose8(p, true, event.detail === 0), 'row8');
       b.dataset.id8 = p[0];
       b.style.setProperty('--ico8', hue8(p));
-      const sign = icon81(p[1]);
+      const sign = pointIcon9(p);
       const col = el('span', '');
       col.append(
         el('b', '', (f.o ? '✓ ' : f.d ? '◉ ' : '') + (f.s ? '★ ' : '') + pointName8(p)),
@@ -7616,7 +8849,19 @@
         group = family.value;
       if (!idx8 && term)
         idx8 = A8.points.map((p) =>
-          fold([p[4], p[5], named8(p), p[1], p[11], p[10], shelfSearch8(p)].join(' ')),
+          fold(
+            [
+              p[4],
+              p.source,
+              p[5],
+              ...(G9.r[p[0]] || []).slice(0, 2),
+              named8(p),
+              p[1],
+              p[11],
+              p[10],
+              shelfSearch8(p),
+            ].join(' '),
+          ),
         );
       data =
         window.LeonidaBlood?.select(
@@ -7651,6 +8896,10 @@
             saved: f.s,
             route: f.r,
             photo: p[9],
+            once: once9.has(p[0]),
+            near: near9.ids.has(p[0]),
+            code: CODE9.has(p[0]),
+            enter: enter9.has(p[0]),
             files: p[7] === 'game_files',
           }[mode.value];
         });
@@ -7722,12 +8971,15 @@
       const guide = shelfClues.get(shelfBooks.get(p[0])?.zone) || hint8(p[1]);
       const text = el('small', '', source8[p[6]] + ' · ' + provenance8[p[7]] + '.');
       result.append(
-        line(icon81(p[1]), title),
+        line(pointIcon9(p), title),
         el('h3', '', pointName8(p)),
         el('p', 'sub8', (p[5] ? p[5] + ' · ' : '') + 'X ' + p[2] + '   Y ' + p[3] + ' m'),
         text,
         controls,
       );
+      house9(result, p);
+      code9(result, p);
+      pointU9(result, p);
       if (guide) result.append(el('p', 'sub8', guide));
       for (const v of crossClips8(p[1])) external.append(yt8(v));
       const refs = more8(p[1]);
@@ -10628,11 +11880,12 @@
     const frame = illustration82(x, true),
       url = photos83(x.id);
     frame.classList.add('cover83');
+    if (frame.querySelector('.art9')) frame.classList.add('own83');
     const tag = el('span', 'tag83', renderLabel('Arte · ') + x.id.slice(1));
     frame.append(tag);
     if (!url.length) return frame;
     const load = () => {
-      if (!frame.isConnected || !remote83() || frame.querySelector('img')) return;
+      if (!frame.isConnected || !remote83() || frame.querySelector('img:not(.art9)')) return;
       const img = el('img');
       img.alt = '';
       img.referrerPolicy = 'no-referrer';
@@ -11434,7 +12687,7 @@
       if (t) {
         const p = map8by.get(t.pin),
           jump = button('', () => atlas8('', p[0]));
-        jump.append(icon81(p[1]), el('span', '', p[4]));
+        jump.append(pointIcon9(p), el('span', '', p[4]));
         nav.append(
           jump,
           button(renderLabel('Desvincular'), () => {
@@ -11524,7 +12777,7 @@
               caption.textContent = renderLabel('Revisa tu copia antes de continuar.');
             else paint();
           });
-        mark.prepend(icon81(p[1]));
+        mark.prepend(pointIcon9(p));
         li.append(
           mark,
           button(renderLabel('Mapa'), () => atlas8('', p[0])),
@@ -11590,7 +12843,7 @@
       const p = map8by.get(t.pin);
       if (!p) continue;
       const jump = button('', () => atlas8('', p[0]), 'loc82');
-      jump.append(icon81(p[1]), el('span', '', t.label), el('b', '', found81(p) ? '✓' : '↗'));
+      jump.append(pointIcon9(p), el('span', '', t.label), el('b', '', found81(p) ? '✓' : '↗'));
       pins.append(jump);
     }
     card.append(pins);
@@ -11690,7 +12943,7 @@
               refresh81();
             });
           const pin = match8.get(id);
-          if (pin) check.prepend(icon81(pin[1]));
+          if (pin) check.prepend(pointIcon9(pin));
           line.append(
             check,
             button(renderLabel('Leer'), () => show(id)),
@@ -11759,7 +13012,14 @@
       photoRoll83();
       return;
     }
-
+    if (location.hash === '#unicos') {
+      unicos9();
+      return;
+    }
+    if (location.hash === '#galeria') {
+      gallery9();
+      return;
+    }
     if (location.hash === '#3d') {
       atlas8();
       $('body').querySelector('.depthMode82').click();
