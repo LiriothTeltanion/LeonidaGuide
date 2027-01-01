@@ -12,16 +12,24 @@ Pick up where you left off. Leonida pairs a mission journal with an interactive 
 
 ## 🎮 Try it in a minute
 
-<img align="right" width="195" src="images/lucia.jpg" alt="Mobile mission reader with the language switch, checklist, and spoiler summary">
-
-1. Open the [first mission](https://liriothteltanion.github.io/LeonidaGuide/#m1). Check the first task under **View objectives**.
-2. Select **Español** in the reader. The mission ID stays in the address bar and the checked step carries over.
-3. Open the [map](https://liriothteltanion.github.io/LeonidaGuide/#3d). Filter by a collection, zoom in, then track a visit separately from a pickup.
+1. Open [Prologue](https://kevincusnir.com/leonida#m1). Under **View objectives**, check the first task.
+2. Choose **Español**. Open **Ver objetivos** to see the same task checked in Spanish.
+3. Open the [book exchange](https://kevincusnir.com/leonida#c:intercambio-004) and select **Map · Rialto Islands**. Visiting the box and collecting the book are separate actions.
 4. Open **Backup** before changing browsers. Export the JSON file and keep it private. It can include your own text.
 
-On the other device, choose the file under **Import a backup**. Review the counts before saving. **Confirm merge** keeps the newest version of each record and combines both routes. To replace everything instead, select **Use entire backup** and confirm. **Restore previous backup** lets you undo the last import that changed your progress. Repeating the same import preserves that recovery point.
+<p align="center">
+  <a href="images/reader-prologue-en.jpg"><img src="images/reader-prologue-en.jpg" width="30%" alt="English mission reader with the prologue artwork and View objectives button" /></a>
+  <a href="images/reader-steps-es.jpg"><img src="images/reader-steps-es.jpg" width="30%" alt="The same four objectives in Spanish with the option to link each one to a map point" /></a>
+  <a href="images/reader-book-en.jpg"><img src="images/reader-book-en.jpg" width="30%" alt="A book exchange on Rialto Islands with separate controls for visiting and collecting" /></a>
+</p>
+
+The [Spanish checklist](https://kevincusnir.com/leonida/es#m1) and the English reader share progress on the same site. The hosted guide and GitHub Pages each keep a separate local copy. Select a screenshot to enlarge it.
 
 With a keyboard, press **Tab** twice from the top of the guide and choose **Search**. Type a title or a landmark, press **Enter** to jump to the first match and **Esc** to return to your search. The query stays out of the URL.
+
+### Move a journal between browsers
+
+On the other device, choose the file under **Import a backup**. Review the counts before saving. **Confirm merge** keeps the newest version of each record and combines both routes. To replace everything instead, select **Use entire backup** and confirm. **Restore previous backup** lets you undo the last import that changed your progress. Repeating the same import preserves that recovery point.
 
 The Pages edition ([English](https://liriothteltanion.github.io/LeonidaGuide/) · [Español](https://liriothteltanion.github.io/LeonidaGuide/es.html)) runs without sign-in. Progress is stored for this browser and site. Clearing browser data also clears the local journal. The guide never reads or modifies console saves. Optional **Online photos** requests images from external publishers.
 
@@ -77,7 +85,7 @@ Run `node tests/backup.browser.mjs` to check private JSON transfers between clea
 
 For a map example, try [Smooth Sand](https://kevincusnir.com/leonida#c:meditacion-002) or [the Watson Bay book exchange](https://kevincusnir.com/leonida/es#c:intercambio-001). The map links back to the entry. Visiting a reference pin leaves the activity checklist unchanged. The [meditation guide](https://www.powerpyx.com/gta-6-all-meditation-spot-locations/) explains how both characters count toward the total.
 
-Search the guide or the map by book title, street or landmark. Try **Dollface**, **Neptune Circle** or **lighthouse** to find [the same book box](https://kevincusnir.com/leonida#c:intercambio-004). The [seven stops](https://www.mapninja.io/grand-theft-auto-vi/guides/book-swap-locations) each have directions in English and Spanish. The [island guide](https://gtajim.com/locations/place/book-swap-003/) places the lighthouse on Vespucci Island. The [regional map](https://gtatown.com/locations/book-swap-5-goodnight-dollface-vice-beach-islands) labels that area Rialto Islands.
+Filter the [map](https://kevincusnir.com/leonida#3d) by collection, or search the guide or map by book title, street or landmark. Try **Dollface**, **Neptune Circle** or **lighthouse** to find the same book box on Vespucci Island. The [seven stops](https://www.mapninja.io/grand-theft-auto-vi/guides/book-swap-locations) each have directions in English and Spanish. The [island guide](https://gtajim.com/locations/place/book-swap-003/) places the lighthouse on Vespucci Island. The [regional map](https://gtatown.com/locations/book-swap-5-goodnight-dollface-vice-beach-islands) labels that area Rialto Islands.
 
 ### Run locally
 
