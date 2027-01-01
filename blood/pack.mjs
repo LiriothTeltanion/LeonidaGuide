@@ -9,7 +9,7 @@ const wasm = readFileSync(file('web/atlas.wasm'));
 const mod = new WebAssembly.Module(wasm);
 assert.deepEqual(WebAssembly.Module.imports(mod), [], 'This module must not receive host capabilities');
 const exports = new Set(WebAssembly.Module.exports(mod).map(e => e.name));
-for (const name of ['memory', 'blood_alloc', 'blood_free', 'select_points']) assert(exports.has(name));
+for (const name of ['memory', 'blood_alloc', 'blood_free', 'select_points', 'nearest_pending']) assert(exports.has(name));
 const sha = createHash('sha256').update(wasm).digest('hex');
 const template = readFileSync(file('src/adapter.js'), 'utf8').replaceAll('\r\n', '\n');
 assert.equal(template.split('__BLOOD_WASM__').length, 2);

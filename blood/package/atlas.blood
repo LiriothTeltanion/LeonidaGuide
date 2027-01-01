@@ -20,3 +20,25 @@ pub fn select(rows: [u8], mut hits: [u32], category: u8, group: u8, must: u8, fo
     }
     count.to_i32()
 }
+
+// Keep the five closest uncollected places in one pass. Distances come from
+// the guide's Math.hypot, with negative sentinels for excluded candidates.
+// Strict comparison preserves input order on ties, including route order.
+@export("nearest_pending")
+pub fn nearest(distances: [f64], mut hits: [u32]) -> i32 {
+    if distances.len() > 1000000 || hits.len() < 5 { return -1 }
+    let count: u64 = 0
+    for i in 0..distances.len() {
+        let distance = distances[i]
+        if distance < 0.0 { continue }
+        if count == 5 && distance >= distances[hits[4].to_u64()] { continue }
+        let slot = count
+        while slot > 0 && distance < distances[hits[slot - 1].to_u64()] {
+            if slot < 5 { hits[slot] = hits[slot - 1] }
+            slot -= 1
+        }
+        hits[slot] = i.to_u32()
+        if count < 5 { count += 1 }
+    }
+    count.to_i32()
+}

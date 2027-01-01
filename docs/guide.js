@@ -41,6 +41,25 @@
   };
   const moreKinds = Object.fromEntries(Object.entries(types).map(([k, v]) => [k, v[+english]]));
   // The language switch keeps the visible mission. Local records share one versioned namespace.
+  // Carry map controls between languages once, within this tab. Never put a search
+  // (which can match a private note) in the URL, analytics or an account backup.
+  const mapTransferKey = 'leonida:atlas-language:' + new URL('.', location.href).pathname;
+  let readMapView;
+  function takeMapView() {
+    try {
+      const stored = sessionStorage.getItem(mapTransferKey);
+      if (!stored) return;
+      sessionStorage.removeItem(mapTransferKey);
+      const view = JSON.parse(stored);
+      if (view.hash !== location.hash || view.lang !== document.documentElement.lang ||
+          Date.now() - view.at < 0 || Date.now() - view.at > 120000 ||
+          ![view.at, view.cx, view.cy, view.zoom, view.yaw, view.pitch].every(Number.isFinite) ||
+          typeof view.search !== 'string' || view.search.length > 140) return;
+      return view;
+    } catch {
+      // Disabled storage must not prevent navigation to a public map link.
+    }
+  }
   for (const a of document.querySelectorAll('.language-link')) {
     const target = a.getAttribute('href');
     const link = () => {
@@ -49,7 +68,19 @@
     link();
     a.addEventListener('focus', link);
     a.addEventListener('pointerdown', link);
-    a.addEventListener('click', link);
+    a.addEventListener('click', (event) => {
+      link();
+      if (event.ctrlKey || event.shiftKey || event.metaKey || event.altKey || !readMapView) return;
+      const view = readMapView();
+      if (!view) return;
+      try {
+        sessionStorage.setItem(mapTransferKey, JSON.stringify({
+          ...view, hash: location.hash, lang: a.hreflang, at: Date.now(),
+        }));
+      } catch {
+        // The selected pin still travels in the fragment.
+      }
+    });
   }
   // Default to the local illustrations. A visitor can explicitly load external media for this tab.
   const allowPhotos = new URLSearchParams(location.search).get('photos') === '1';
@@ -5902,7 +5933,14 @@
     );
     plate.append(acts);
     const fig = el('figure', 'poster9');
-    fig.append(poster9(x.id));
+    const portrait = poster9(x.id);
+    // Reserve the space but avoid a blank frame while the optional portrait loads.
+    fig.style.visibility = 'hidden';
+    const reveal = () => { if (portrait.naturalWidth) fig.style.visibility = ''; };
+    portrait.addEventListener('load', reveal, { once: true });
+    portrait.fetchPriority = window.innerWidth > 1100 ? 'high' : 'low';
+    fig.append(portrait);
+    if (portrait.complete) reveal();
     const cover = el('div', 'film9 key-art');
     const horizon = el('img', 'art9');
     horizon.src = 'covers/keys.webp';
@@ -6838,7 +6876,11 @@
           }
         }
       }
-      const quantity = (n, word) => number(n) + ' ' + word + (n === 1 ? '' : 's');
+      const quantity = (n, word) => {
+        if (!english) return number(n) + ' ' + word + (n === 1 ? '' : 's');
+        const label = { punto: n === 1 ? 'location' : 'locations', visitado: 'visited', conseguido: 'collected' };
+        return number(n) + ' ' + label[word];
+      };
       count.textContent =
         quantity(data.length, 'punto') +
         ' · ' +
@@ -7147,7 +7189,7 @@
     /* Map navigation, accessible list and route builder share the same selection. */
     function listRow(p, appendix = '') {
       const f = flag8(p),
-        b = button('', () => choose8(p), 'row8');
+        b = button('', (event) => choose8(p, true, event.detail === 0), 'row8');
       b.dataset.id8 = p[0];
       b.style.setProperty('--ico8', hue8(p));
       const sign = icon81(p[1]);
@@ -7245,7 +7287,7 @@
       if (!inline) list8();
       paintSoon();
     }
-    function choose8(p, centre = true) {
+    function choose8(p, centre = true, focusDetail = false) {
       if (inline) {
         atlas8('', p[0]);
         return;
@@ -7274,8 +7316,12 @@
           return;
         }
         if (redraw) {
+          const focusAgain = controls.contains(document.activeElement);
+          const top = right.scrollTop;
           filter8(true);
           choose8(p, false);
+          right.scrollTop = top;
+          if (focusAgain) result.querySelector('[data-mark="' + field + '"]')?.focus({ preventScroll: true });
         }
       }
       for (const [key, on, off] of [
@@ -7286,6 +7332,7 @@
       ]) {
         const t = button(f[key] ? on : off, () => saveMark(key, !flag8(p)[key]));
         setState(t, !!f[key]);
+        t.dataset.mark = key;
         if (key === 'o') t.classList.add('grab81');
         controls.append(t);
       }
@@ -7316,9 +7363,11 @@
       if (p[10]) trackPair81(result, p, p[10]);
       if (p[9]) controls.after(gallery82(null, p));
       tie82(result, p);
-      const neighbors = data
-        .filter((q) => q !== p && !flag8(q).o)
-        .sort((a, b) => distance8(p, a) - distance8(p, b));
+      const neighbors =
+        window.LeonidaBlood?.nearest?.(data, p, flag8, distance8) ??
+        data
+          .filter((q) => q !== p && !flag8(q).o)
+          .sort((a, b) => distance8(p, a) - distance8(p, b));
       if (neighbors.length) {
         const next = neighbors[0];
         result.append(
@@ -7342,7 +7391,11 @@
         }),
       );
       paintSoon();
-      if (centre && canvas.clientWidth < 620)
+      if (focusDetail) {
+        const first = controls.querySelector('button');
+        first?.focus({ preventScroll: true });
+        first?.scrollIntoView({ block: 'nearest' });
+      } else if (centre && canvas.clientWidth < 620)
         requestAnimationFrame(() => {
           if (canvas.isConnected) media.scrollIntoView({ block: 'start' });
         });
@@ -7457,9 +7510,23 @@
     });
     observer.observe(canvas);
     let picked = currentP;
-    if (picked) {
+    const savedView = !inline && !at ? takeMapView() : null;
+    if (savedView) {
+      search.value = savedView.search;
+      // Use the language-independent icon key instead of translated family names.
+      family.value = Object.keys(group8).find((key) => group8[key][1] === savedView.group) || '';
+      cats(savedView.category);
+      mode.value = [...mode.options].some((o) => o.value === savedView.mode) ? savedView.mode : '';
+    } else if (picked) {
       family.value = '';
       cats(picked[1]);
+    }
+    if (!inline) {
+      readMapView = () => deck.isConnected && $('detail').open ? {
+        search: search.value, group: group8[family.value]?.[1], category: category.value,
+        mode: mode.value, streets, modern: modern83, cx, cy, zoom: mag,
+        is3d: depth82, yaw: yaw82, pitch: tilt82,
+      } : null;
     }
     if (inline) {
       // Share the same camera, marker identities, achievements, 3D and hit tests as the full atlas.
@@ -7484,9 +7551,13 @@
         paintSoon();
       });
     }
-    setBase83(true);
+    setBase83(savedView?.modern !== false);
     filter8();
     if (picked) choose8(picked);
+    if (savedView) {
+      if (savedView.streets === true) baseOnly.click();
+      at = { ...savedView, mag: savedView.zoom * (basic() || 0.02) };
+    }
     if (inline) city83();
     if (at) {
       if (at.is3d) perspective82.click();

@@ -42,7 +42,7 @@ On the [hosted guide](https://leonida-guide.kevincusnir.chatgpt.site/), open **B
 
 ### Filtering 10,777 locations
 
-The [Blood kernel](blood/package/atlas.blood) compiles to a 4,741-byte WebAssembly module. It scans a compact index for structured filters and falls back to JavaScript when needed. The reader defers 33.7 MB of uncompressed map data until needed. [Architecture and benchmarks](server/integration.md) · [Optional account checkpoints](server/README.md)
+The [Blood kernel](blood/package/atlas.blood) compiles to a 5,416-byte WebAssembly module. It selects up to five nearby stops in one pass and scans a compact index for structured filters and falls back to JavaScript when needed. The reader defers 33.7 MB of uncompressed map data until needed. [Architecture and benchmarks](server/integration.md) · [Optional account checkpoints](server/README.md)
 
 [Lucia’s prologue](images/lucia.jpg) · [Jason at the marina](images/jason.jpg) · [Previous cover](images/1440-home.jpg)
 

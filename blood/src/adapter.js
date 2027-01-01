@@ -1,6 +1,6 @@
 // The build script embeds our freestanding Blood binary in this external script.
 // There is no network fetch. On older browsers, a CSP refusal or any ABI error,
-// select() returns null so the guide can use its original JS filter unchanged.
+// each operation returns null so the guide can use its original JS filter unchanged.
 (() => {
   'use strict';
 
@@ -15,11 +15,12 @@
   ]);
   let wasm = null;
   let index = null;
+  let nearby = null;
   let state = 'loading';
 
   // Never re-enter an instance after a trap. The JS fallback stays available.
   function disable() {
-    wasm = index = null;
+    wasm = index = nearby = null;
     state = 'fallback';
     return false;
   }
@@ -30,7 +31,7 @@
       const bytes = Uint8Array.from(atob(BASE64), c => c.charCodeAt(0));
       const { instance } = await WebAssembly.instantiate(bytes, {});
       const api = instance.exports;
-      if (!api.memory || !api.blood_alloc || !api.blood_free || !api.select_points) return disable();
+      if (!api.memory || !api.blood_alloc || !api.blood_free || !api.select_points || !api.nearest_pending) return disable();
       api.__wasm_call_ctors?.();
       wasm = api;
       state = 'ready';
@@ -119,7 +120,62 @@
     }
   }
 
+  // Run after the route sort. Use the guide's exact distance and progress
+  // functions so custom filters, equal distances and edits retain their meaning.
+  // Only distances and a negative skip marker cross the WebAssembly boundary.
+  function nearest(points, origin, flag, distance) {
+    if (!wasm || !Array.isArray(points) || !origin ||
+        typeof flag !== 'function' || typeof distance !== 'function') return null;
+    const n = points.length;
+    if (!n) return [];
+    if (n > 1000000) return null;
+    try {
+      // Cache capacity only. The visible order and collection flags can change
+      // between two clicks, including when the array reference is unchanged.
+      if (!nearby || nearby.capacity < n) {
+        if (nearby) wasm.blood_free(nearby.ptr, nearby.size);
+        const size = n * 8 + 5 * 4;
+        const ptr = wasm.blood_alloc(size, 16) >>> 0;
+        if (!ptr) throw new RangeError('No nearby scratch space');
+        nearby = { ptr, size, capacity: n };
+      }
+      const { ptr } = nearby;
+      const distances = new Float64Array(wasm.memory.buffer, ptr, n);
+      let eligible = 0;
+      for (let i = 0; i < n; i++) {
+        const point = points[i];
+        if (point === origin || flag(point).o) {
+          distances[i] = -1;
+          continue;
+        }
+        const d = distance(origin, point);
+        if (!Number.isFinite(d) || d < 0) return null;
+        distances[i] = d;
+        eligible++;
+      }
+      const out = ptr + n * 8;
+      const count = wasm.nearest_pending(ptr, n, out, 5);
+      if (count !== Math.min(5, eligible)) throw new RangeError('Invalid nearby count');
+      const indices = new Uint32Array(wasm.memory.buffer, out, count);
+      const result = new Array(count);
+      let prev = -1;
+      for (let i = 0; i < count; i++) {
+        const row = indices[i];
+        if (row >= n || distances[row] < 0 || (i && (distances[row] < distances[prev] ||
+            (distances[row] === distances[prev] && row <= prev)))) {
+          throw new RangeError('Invalid nearby order');
+        }
+        result[i] = points[row];
+        prev = row;
+      }
+      return result;
+    } catch {
+      disable();
+      return null;
+    }
+  }
+
   globalThis.LeonidaBlood = Object.freeze({
-    select, ready: load(), get state() { return state; },
+    select, nearest, ready: load(), get state() { return state; },
   });
 })();

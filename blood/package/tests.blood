@@ -18,3 +18,26 @@ test "malformed input and short output do not alter the destination" {
     assert select(data[..3], mut hits, 0, 0, 0, 0) == -1
     assert hits[0] == 99
 }
+
+test "nearest keeps stable order across ties, exclusions and the fifth slot" {
+    let d: [f64; 10] = [5.0, 4.0, 4.0, -1.0, 2.0, 1.0, 8.0, 0.0, 4.0, 4.0]
+    let hits: [u32; 5] = [99, 99, 99, 99, 99]
+    assert nearest(d, mut hits) == 5
+    assert hits[0] == 7
+    assert hits[1] == 5
+    assert hits[2] == 4
+    assert hits[3] == 1
+    assert hits[4] == 2
+    assert nearest(d[..4], mut hits) == 3
+    assert hits[0] == 1
+    assert hits[1] == 2
+    assert hits[2] == 0
+}
+
+test "nearest accepts no results and refuses a short output buffer" {
+    let d: [f64; 2] = [-1.0, -1.0]
+    let hits: [u32; 5] = [99, 99, 99, 99, 99]
+    assert nearest(d, mut hits) == 0
+    assert nearest(d, mut hits[..4]) == -1
+    assert hits[0] == 99
+}
