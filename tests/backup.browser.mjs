@@ -351,6 +351,72 @@ async function mapProgress(lang) {
   await other.ctx.close();
 }
 
+// Source lists disagree on numbering. Cross-check each title with the street on its own pin.
+// Reading a shelf clue or returning to an entry must never mark a book as collected.
+async function bookDirections(lang) {
+  const p = await open(lang, lang === 'es' ? 320 : 390, 'c:intercambio-001');
+  const en = lang === 'en';
+  const streets = [
+    'Beaumont Avenue',
+    'Dolphin Drive',
+    'SW 3rd Avenue',
+    'Neptune Circle',
+    'Mamey Circle',
+    'Reservoir Street',
+    'Fortuna Street',
+  ];
+  const bookTitles = [
+    'Wizard',
+    'Killer Prom',
+    'Thighlander',
+    'Dollface',
+    'Outback Gas Junkie',
+    'Humanity vs Space',
+    'Badlands Revenge',
+  ];
+  const pins = new Set();
+  for (const [index, street] of streets.entries()) {
+    const ref = 'c:intercambio-' + String(index + 1).padStart(3, '0');
+    await p.page.goto(p.url + '#' + ref);
+    const guide = p.dialog.locator('.guide8');
+    await guide.waitFor();
+    assert.ok((await guide.innerText()).includes(street));
+    const jump = guide.getByRole('button', { name: en ? /^Map · / : /^Mapa · / });
+    assert.equal(await jump.count(), 1);
+    await jump.click();
+    const detail = p.dialog.locator('.focus8');
+    await detail.locator('h3').waitFor();
+    const hash = new URL(p.page.url()).hash;
+    pins.add(hash);
+    assert.ok((await detail.innerText()).includes(street));
+    assert.ok((await detail.locator('h3').innerText()).includes(bookTitles[index]));
+    const search = p.dialog.locator('.filters8 input[type="search"]');
+    const queries = [street, bookTitles[index]];
+    if (index === 3) queries.push('Vespucci Island', en ? 'lighthouse' : 'faro');
+    for (const q of queries) {
+      await search.fill(q);
+      const row = p.dialog.locator('.results8 .row8').filter({ hasText: bookTitles[index] });
+      assert.equal(await row.count(), 1, q);
+      if (q === 'Dollface') {
+        const singular = en ? /^1 location · / : /^1 punto · /;
+        await p.dialog.locator('.count8').filter({ hasText: singular }).waitFor();
+      }
+      await row.click();
+      await detail.locator('h3').waitFor();
+      assert.equal(new URL(p.page.url()).hash, hash);
+    }
+    await p.action('Related entry', 'Ficha relacionada').click();
+    await guide.waitFor();
+    assert.equal(decodeURIComponent(new URL(p.page.url()).hash), '#' + ref);
+    const saved = JSON.parse((await p.slots())[0]);
+    assert.equal(Object.keys(saved.records).length, 0);
+    assert.equal(Object.keys(saved.extras8).length, 0);
+    assert.equal(saved.route.length, 0);
+  }
+  assert.equal(pins.size, 7);
+  await p.ctx.close();
+}
+
 try {
   for (const lang of ['en', 'es']) {
     const file = await sample(lang, 390);
@@ -358,6 +424,7 @@ try {
     await transfer(to, lang === 'en' ? 320 : 1360, file);
     await interrupted(to, 390, file);
     await mapProgress(lang);
+    await bookDirections(lang);
     console.log(lang + ' to ' + to + ' · private backup transfer and recovery passed');
   }
   assert.deepEqual(errors, []);

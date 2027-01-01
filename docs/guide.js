@@ -2918,6 +2918,37 @@
   // library or a meditation spot is different from completing its activity.
   const referencePins = new Map();
   const referenceEntries = new Map();
+  // Use the location, not the order of a list. Different guides number the same seven stops differently.
+  const shelfClues = new Map([
+    ['mariana|watson bay', renderLabel(
+      'Busca la bandera de la casa blanca donde se cruzan Beaumont Avenue y Longship Drive. El buzón de libros está enfrente.',
+    )],
+    ['mariana|key lento', renderLabel(
+      'En Dolphin Drive, busca la casa azul. El estante con forma de tortuga está junto a la acera.',
+    )],
+    ['vicedale|southside', renderLabel(
+      'Localiza la casa roja en el cruce de SW 3rd Avenue y SW 12th Avenue. Busca el pequeño tejado amarillo junto a la acera.',
+    )],
+    ['vicedale|vespucci island', renderLabel(
+      'El mapa agrupa Vespucci Island en Rialto Islands. En el cruce de Neptune Circle y Rialto Causeway, busca un faro en miniatura junto a la acera.',
+    )],
+    ['leonard|waning sands', renderLabel(
+      'En Mamey Circle, al sur del barrio, busca una seta frente a la casa de color crema. Dentro está el libro.',
+    )],
+    ['kelly|ambrosia', renderLabel(
+      'Sigue Reservoir Street por la orilla suroeste del lago. Busca una pequeña barca entre dos árboles.',
+    )],
+    ['mariana|capri', renderLabel(
+      'En la esquina de Fortuna Street y Viola Street, busca la casa decorada para Halloween. Abre el ataúd que hay delante.',
+    )],
+  ]);
+  const shelfBooks = new Map();
+  const pointName8 = (pin) => shelfBooks.get(pin[0])?.title || pin[4];
+  function shelfSearch8(pin) {
+    const item = shelfBooks.get(pin[0]);
+    if (!item) return '';
+    return [item.title, item.title.replaceAll('’', "'"), item.zone.split('|')[1], shelfClues.get(item.zone)].join(' ');
+  }
   const spots = A8.points.filter((p) => p[1] === 'meditations' || p[1] === 'book-swaps');
   function referenceFor(item, matches) {
     if (matches.length !== 1) return;
@@ -2927,6 +2958,7 @@
     refs.push(pin);
     referencePins.set(item.id, refs);
     referenceEntries.set(pin[0], item.id);
+    if (item.type === 'intercambio') shelfBooks.set(pin[0], item);
   }
   for (const item of standard) {
     if (item.type === 'meditacion') {
@@ -2938,8 +2970,8 @@
       referenceFor(item, find(title));
       if (item.id === 'c:meditacion-001') referenceFor(item, find('Learn to Meditate Together'));
     } else if (item.type === 'intercambio') {
-      // Do not guess the Vespucci Island location from a differently named area.
-      const area = item.zone.split('|')[1];
+      // The lighthouse at Neptune Circle is on Vespucci Island. The atlas indexes the archipelago.
+      const area = item.zone === 'vicedale|vespucci island' ? 'rialto islands' : item.zone.split('|')[1];
       if (area) referenceFor(item, spots.filter((p) => p[1] === 'book-swaps' && fold(p[5].split(',')[0]) === area));
     }
   }
@@ -3031,7 +3063,7 @@
   const icons8 = Object.fromEntries(Object.entries(symbol8).map(([k, v]) => [k, new Path2D(v)]));
   const flag8 = (p) => memory.extras8['map' + p[0]]?.value || {};
   const routeTime8 = (p) => flag8(p).routeAt || memory.extras8['map' + p[0]].updated;
-  const point8 = (p) => p[4] + ' · ' + named8(p) + ' ' + p[11];
+  const point8 = (p) => pointName8(p) + ' · ' + named8(p) + ' ' + p[11];
   const hue8 = (p) => art81[p[1]][0];
   const ico8 = (p) => special8[p[1]] || group8[A8.categories[p[1]][1]][1];
   const distance8 = (a, b) => Math.hypot(a[2] - b[2], a[3] - b[3]);
@@ -6374,7 +6406,7 @@
       result = el('div', 'focus8');
     const sort = (a, b) => a.localeCompare(b, renderLabel('es'));
     const search = inputField(filters, renderLabel('Buscar en el mapa'), '', 'search', 140);
-    search.placeholder = renderLabel('Carta, lugar, distrito…');
+    search.placeholder = renderLabel('Libro, carta, lugar, distrito…');
     const family = pick(
       filters,
       renderLabel('Grupo'),
@@ -7438,15 +7470,22 @@
         const [x, y] = pos8(currentP[2], currentP[3]);
         badge(currentP, x, y, 1, true);
       }
+      let visited = 0;
+      let collected = 0;
+      for (const point of data) {
+        const flag = flag8(point);
+        if (flag.d) visited++;
+        if (flag.o) collected++;
+      }
       count.textContent =
         number(data.length) +
-        renderLabel(' puntos · ') +
+        (data.length === 1 ? renderLabel(' punto · ') : renderLabel(' puntos · ')) +
         number(clusters.reduce((s, b) => s + b.items.length, 0)) +
         renderLabel(' a la vista · ') +
-        number(data.filter((p) => flag8(p).d).length) +
-        renderLabel(' visitados · ') +
-        number(data.filter(found81).length) +
-        renderLabel(' conseguidos') +
+        number(visited) +
+        (visited === 1 ? renderLabel(' visitado · ') : renderLabel(' visitados · ')) +
+        number(collected) +
+        (collected === 1 ? renderLabel(' conseguido') : renderLabel(' conseguidos')) +
         (currentP && !data.includes(currentP) ? renderLabel(' · Selección fuera del filtro') : '');
     }
 
@@ -7459,7 +7498,7 @@
       const sign = icon81(p[1]);
       const col = el('span', '');
       col.append(
-        el('b', '', (f.o ? '✓ ' : f.d ? '◉ ' : '') + (f.s ? '★ ' : '') + p[4]),
+        el('b', '', (f.o ? '✓ ' : f.d ? '◉ ' : '') + (f.s ? '★ ' : '') + pointName8(p)),
         el(
           'small',
           '',
@@ -7502,7 +7541,9 @@
         key = category.value,
         group = family.value;
       if (!idx8 && term)
-        idx8 = A8.points.map((p) => fold([p[4], p[5], named8(p), p[1], p[11], p[10]].join(' ')));
+        idx8 = A8.points.map((p) =>
+          fold([p[4], p[5], named8(p), p[1], p[11], p[10], shelfSearch8(p)].join(' ')),
+        );
       data =
         window.LeonidaBlood?.select(
           A8.points,
@@ -7604,11 +7645,11 @@
         external.prepend(ref8(renderLabel('Ver captura'), 'https://gta6help.com/images/map/places/' + p[9]));
       const entry = p[10] || referenceEntries.get(p[0]);
       if (entry) external.append(button(renderLabel('Ficha relacionada'), () => show(entry)));
-      const guide = hint8(p[1]);
+      const guide = shelfClues.get(shelfBooks.get(p[0])?.zone) || hint8(p[1]);
       const text = el('small', '', source8[p[6]] + ' · ' + provenance8[p[7]] + '.');
       result.append(
         line(icon81(p[1]), title),
-        el('h3', '', p[4]),
+        el('h3', '', pointName8(p)),
         el('p', 'sub8', (p[5] ? p[5] + ' · ' : '') + 'X ' + p[2] + '   Y ' + p[3] + ' m'),
         text,
         controls,
@@ -7878,8 +7919,15 @@
   ];
   const yt8 = (v) => ref8(v[1], 'https://www.youtube.com/watch?v=' + v[2]);
   const crossClips8 = (k) => clips8.filter((x) => x[0] === k || (k.startsWith('cards-') && x[0] === 'cards'));
-  const more8 = (k) =>
-    A8.library.filter((r) => r.category === k || (k.startsWith('cards-') && r.category === 'cards'));
+  function more8(k) {
+    const refs = A8.library.filter((r) => r.category === k || (k.startsWith('cards-') && r.category === 'cards'));
+    if (k === 'book-swaps')
+      refs.push({
+        title: renderLabel('Las siete paradas · MapNinja'),
+        url: 'https://www.mapninja.io/grand-theft-auto-vi/guides/book-swap-locations',
+      });
+    return refs;
+  }
   function hint8(k) {
     if (k.startsWith('cards'))
       return renderLabel(
@@ -8031,7 +8079,7 @@
             ),
           ),
         );
-      const tip = hint8(k);
+      const tip = (x.type === 'intercambio' && shelfClues.get(x.zone)) || hint8(k);
       if (tip) box.append(el('p', '', tip));
       for (const v of crossClips8(k)) line8.append(yt8(v));
       if (x.id.includes('ufo')) line8.append(yt8(clips8.find((v) => v[0] === 'ufo')));
@@ -11379,7 +11427,7 @@
       rows.replaceChildren();
       const list = points.filter(
         (p) =>
-          (!q || fold(p[4] + ' ' + p[5] + ' ' + named8(p)).includes(q)) &&
+          (!q || fold([p[4], p[5], named8(p), shelfSearch8(p)].join(' ')).includes(q)) &&
           (!mode.value || found81(p) === (mode.value === 'done')),
       );
       caption.textContent =
@@ -11391,7 +11439,7 @@
         renderLabel(' en esta vista');
       for (const p of list.slice(0, limit)) {
         const li = el('div', 'pin82'),
-          mark = task(p[4], found81(p), (yes) => {
+          mark = task(pointName8(p), found81(p), (yes) => {
             if (!sharedMark82(p, yes))
               caption.textContent = renderLabel('Revisa tu copia antes de continuar.');
             else paint();
