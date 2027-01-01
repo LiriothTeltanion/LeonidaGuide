@@ -1,0 +1,92 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data: https://www.powerpyx.com/wp-content/uploads/ https://gta6help.com/images/map/places/ https://media.gtaboom.com/variants/1600/media/images/ https://i.ytimg.com/vi/; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<title>Leonida · GTA VI Guide</title><link rel="icon" href="icon.svg"><link rel="stylesheet" href="guia.css?v=90">
+<link rel="stylesheet" href="bitacora.css?v=90"><link rel="stylesheet" href="public.css"><meta name="description" content="Independent GTA VI guide in English and Spanish. Track 200 missions, map discoveries and keep your notes in this browser."><script defer="" src="data/entries.en.js"></script>
+<script defer="" src="data/stories.en.js"></script>
+<script defer="" src="data/geography.js"></script>
+<script defer="" src="data/open-map.js"></script>
+<script defer="" src="en.js"></script>
+<script defer="" src="guide.js"></script>
+</head>
+<body>
+<header>
+ <div class="mast"><a href="#inicio" id="reset"><img src="icon.svg" alt="" width="32" height="32"><span>LEONIDA <b>VI</b><i class="v83">9.0</i></span></a>
+ <nav><a class="language-link" lang="es" hreflang="es" href="es.html">Español</a><button id="evidence">Sources</button><button id="copy">Backup</button><button type="button" id="photoPermission" class="network" aria-pressed="false">Online photos</button></nav></div>
+ <div class="hero">
+  <div><p class="eyebrow">GTA VI &nbsp; / &nbsp; Unofficial field guide</p>
+  <h1>Leonida</h1><p class="deck">From the first heist to the last secret.</p></div>
+  <button id="progress" class="frost" title="Open progress"><span><strong id="done">0</strong> of <b id="max">2,182</b></span><span>Entries completed</span><progress value="0" max="2182"></progress></button>
+ </div>
+</header>
+<main>
+<section class="tour8" aria-label="Explore Leonida">
+<button type="button" id="goMap8"><span>Leonida map</span><small>2D and 3D · 10,777 locations</small></button>
+<button type="button" id="goStory8"><span>Walkthrough</span><small>200 entries · 1,007 objectives</small></button>
+<button type="button" id="goEnd8"><span>Endings</span><small>Choices with spoilers</small></button>
+<button type="button" id="goFull8"><span>100% completion</span><small>Requirements</small></button>
+</section>
+<nav class="quick83" aria-label="Visual guide"><button id="roll83">Photos for all 200 missions</button><button id="map3d83">3D map</button></nav>
+<div class="rail82"><button class="glass82" id="trail82">Continue mission ›</button><button id="train82">Stealth academy</button><button class="glass82" id="pins82">Map index</button></div>
+<section class="pier81" aria-label="My progress">
+<button id="adventure81" type="button"><span><b>My adventure</b><small id="logCount81">On the map and in missions</small></span></button>
+<button id="forks81" type="button">My decisions</button>
+<button id="quests81" type="button">By chapter</button>
+<button hidden="" id="last81" type="button"></button>
+</section>
+<section class="desk frost" aria-label="My progress">
+ <button id="overview"><span>My progress</span><small id="stats">0 in progress · 0 favorites</small></button>
+ <button id="journal"><span>Sessions</span><small id="time"></small></button>
+ <button id="agenda"><span>Planner <b id="agendaCount">0</b></span><small>Next steps</small></button>
+ <button id="latest"><span>History</span><small>Review and undo</small></button>
+ <button id="create" class="cta">＋ New entry</button>
+</section>
+<div class="bar">
+ <div class="search"><svg viewBox="0 0 24 24" width="20" aria-hidden="true"><circle cx="10" cy="10" r="7"></circle><path d="m15 15 6 6"></path></svg><input type="search" id="q" aria-label="Search the entire guide" placeholder="Mission, area, secret or note…" maxlength="180" autocomplete="off"></div>
+ <button id="filter" aria-expanded="false" aria-controls="filters">Filters</button>
+ <button id="clear">Clear</button>
+ <button id="route">My route <b id="routeCount">0</b></button>
+ <button id="notes">Journal</button>
+</div>
+<div id="filters" hidden="">
+ <label>Progress<select id="status"><option value="">All</option><option value="todo">Unfinished</option><option value="playing">In progress</option><option value="done">Completed</option><option value="retry">Retry</option><option value="fav">Favorites</option><option value="notes">With notes</option><option value="mine">Custom entries</option><option value="personal">With my data</option><option value="steps">Objectives checked</option><option value="priority">Priority</option><option value="agenda">With next step</option><option value="pins">My pins</option><option value="unknown">Unverified in guide</option></select></label>
+ <label>Type<select id="kind"></select></label><label>Guide area<select id="zone"></select></label>
+ <label>Chapter<select id="chapter"></select></label>
+</div>
+<div class="chips" id="layers" aria-label="Sections"></div>
+<div class="mobile" aria-label="View"><button id="viewList" aria-pressed="true">Entries</button><button id="zones83">Map</button><button id="viewMap" aria-pressed="false">Areas</button></div>
+<div id="notice" role="status" hidden=""></div>
+<div id="workspace">
+ <section id="mapCard" class="frost">
+  <section id="inline83" aria-label="Interactive home map">
+ <div class="frontHead83"><div><h2>Leonida · Streets</h2><small>Living world · 9.0</small></div><button id="expand83">Expand map ↗</button></div>
+ <div class="frontFilters83" aria-label="Locations on home map"><button id="best83" aria-pressed="true">Highlights</button><button id="all83" aria-pressed="false">All</button><button id="cityHome83">Vice City</button><button id="worldHome83">Entire state</button></div>
+ <div id="frontMap83"></div>
+ <p class="foot83">Drag to explore. Tap an icon to open its entry or a group to zoom in.</p>
+ </section>
+ <details id="scheme83"><summary>My notes and areas from the earlier atlas</summary>
+ <div class="mapHeader"><div><h2>Areas and personal notes</h2><span id="mapCount"></span></div>
+  <button id="zoomOut" aria-label="Zoom out">−</button><button id="zoomIn" aria-label="Zoom in">+</button><button id="fit" title="Reset map">Fit</button></div>
+  <div id="mapTools"><button type="button" id="open8" class="cta">Street map</button><button id="drop">＋ Pin</button><button id="myMarks">My pins</button><button id="geo">More maps</button></div>
+ <div id="placing" hidden=""><p id="tip"></p><button id="centerMark">Pin center</button><button id="cancelMark">Cancel</button></div>
+ <div id="mapPane" tabindex="0" aria-label="Area map. Use arrow keys to pan, plus and minus to zoom. You can also choose an area in Filters.">
+   <svg id="map" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1100" aria-hidden="true">
+   <defs><pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M50 0H0V50" stroke="#b1f0d2" stroke-opacity=".16" fill="none"></path></pattern></defs>
+   <rect width="1000" height="1100" fill="url(#grid)"></rect><g id="land"><polygon class="cty cty-lummox" points="60,70 300,55 560,62 940,70 925,305 610,300 95,305"><title>Lummox County</title></polygon><polygon class="cty cty-leonard" points="610,300 925,305 930,420 905,565 610,565"><title>Leonard County</title></polygon><polygon class="cty cty-kelly" points="95,305 610,300 610,565 575,715 165,725 120,620 135,520 100,410"><title>Kelly County</title></polygon><polygon class="cty cty-vicedale" points="610,565 905,565 885,690 880,800 840,905 600,905 575,715"><title>Vice-Dale County</title></polygon><polygon class="cty cty-mariana" points="165,725 575,715 600,905 545,945 420,930 290,915 215,860 175,790"><title>Mariana County</title></polygon><ellipse class="lake" cx="420" cy="430" rx="72" ry="44"><title>Lake Leonida</title></ellipse><path class="swamp" d="M230 780 q40 -20 80 0 t80 0 t80 0 M250 820 q40 -20 80 0 t80 0 t80 0 M270 860 q40 -20 80 0 t80 0"></path><path class="mtn" d="M420 140 l30 -45 l30 45 M470 140 l40 -60 l40 60 M540 140 l30 -40 l30 40"></path><rect class="beach" x="896" y="660" width="20" height="190" rx="9" transform="rotate(4 906 755)"><title>Vice Beach</title></rect><ellipse class="key" cx="600" cy="960" rx="16" ry="7" transform="rotate(-12 600 960)"></ellipse><ellipse class="key" cx="566" cy="966" rx="16" ry="7" transform="rotate(-11 566 966)"></ellipse><ellipse class="key" cx="533" cy="971" rx="15" ry="7" transform="rotate(-11 533 971)"></ellipse><ellipse class="key" cx="499" cy="977" rx="15" ry="7" transform="rotate(-10 499 977)"></ellipse><ellipse class="key" cx="466" cy="983" rx="14" ry="7" transform="rotate(-10 466 983)"></ellipse><ellipse class="key" cx="432" cy="989" rx="14" ry="7" transform="rotate(-9 432 989)"></ellipse><ellipse class="key" cx="399" cy="994" rx="13" ry="7" transform="rotate(-9 399 994)"></ellipse><ellipse class="key" cx="365" cy="1000" rx="13" ry="7" transform="rotate(-8 365 1000)"></ellipse><ellipse class="key" cx="331" cy="1006" rx="13" ry="7" transform="rotate(-7 331 1006)"></ellipse><ellipse class="key" cx="298" cy="1011" rx="12" ry="7" transform="rotate(-7 298 1011)"></ellipse><ellipse class="key" cx="264" cy="1017" rx="12" ry="7" transform="rotate(-6 264 1017)"></ellipse><ellipse class="key" cx="231" cy="1023" rx="11" ry="7" transform="rotate(-6 231 1023)"></ellipse><ellipse class="key" cx="197" cy="1029" rx="11" ry="7" transform="rotate(-5 197 1029)"></ellipse><ellipse class="key" cx="164" cy="1034" rx="10" ry="7" transform="rotate(-5 164 1034)"></ellipse><ellipse class="key" cx="130" cy="1040" rx="10" ry="7" transform="rotate(-4 130 1040)"></ellipse><circle class="vc" cx="760" cy="765" r="82"></circle></g>
+   <g id="labels"></g><g id="path"></g></svg>
+   <div id="pins"></div>
+   <span class="degree" aria-hidden="true">N ↑</span><span class="scale" id="scale">1×</span>
+  </div>
+  <div class="mapFoot"><div id="zoneLegend">Select a circle to see entries in this area.</div><button id="offMap">No area</button></div>
+  <p class="provenance">From the 5.2 guide. Circles group entries by approximate area. No GPS or console connection.</p></details>
+ </section>
+ <section id="cards" class="frost"><div class="headrow"><div><h2 id="heading">Browse entries</h2><p role="status" id="summary"></p></div><button id="resume" hidden="">Continue</button></div>
+ <div id="choice" hidden=""></div>
+ <div id="list"></div><button id="more" hidden="">Show more</button></section>
+</div>
+<p id="storageMark" role="status">Saved locally · Back up before changing devices</p><footer><span>Unofficial guide · Edition 9.0</span><span>Leonida 5.2 archive and personal notes. <button id="quality">About the sources</button></span><span>Fan guide. Unaffiliated with Rockstar Games and Take-Two. Contains spoilers. · <a href="https://github.com/LiriothTeltanion/LeonidaGuide" rel="noreferrer">GitHub</a></span></footer>
+</main>
+<dialog id="detail" aria-labelledby="modalTitle"><div class="modalHeader"><h2 id="modalTitle"></h2><a class="language-link" lang="es" hreflang="es" href="es.html">Español</a><button id="close" aria-label="Close">Close</button></div><div id="body"></div></dialog>
+
+</body></html>

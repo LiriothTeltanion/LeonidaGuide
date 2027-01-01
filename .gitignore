@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.wrangler/
+.dev.vars*
+.env*
+outputs/
+.openai/
+.DS_Store
+AGENTS*.md
+CLAUDE*.md
+GEMINI*.md
+.ai/
+.claude/
+*.log
+*.bak
+test-results/
+playwright-report/

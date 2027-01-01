@@ -1,0 +1,210 @@
+/* The locale control is present on both the home screen and the modal reading view. */
+.mast nav {
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.language-link,
+.mast .network {
+  color: #ffe2ac;
+  background: #092432df;
+  border-radius: 13px;
+  border: 1px solid #fbd5a770;
+  box-shadow: inset 0 1px #ffffff1f;
+  padding: 9px 13px;
+  font: 700 0.94rem/1.25 system-ui;
+  text-decoration: none;
+  min-height: 42px;
+  backdrop-filter: blur(14px);
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+.network::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.5px currentColor;
+  margin-inline-end: 9px;
+}
+.mast .network[aria-pressed='true'] {
+  background: #114136;
+  color: #9bfddd;
+}
+.network[aria-pressed='true']::before {
+  background: currentColor;
+}
+.mast .network:hover,
+.language-link:hover {
+  background: #1d475b;
+  color: white;
+}
+.language-link:focus-visible,
+.mast .network:focus-visible {
+  outline: 3px solid #ffe2ac;
+  outline-offset: 3px;
+}
+.modalHeader h2 {
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.modalHeader .language-link {
+  margin-inline-start: auto;
+}
+.film9 .art9 {
+  object-position: center 42%;
+}
+.next9 .plate9 {
+  max-width: 640px;
+}
+.next9,
+.hero9 {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+.plate9 {
+  color: #f5fafc;
+  background: linear-gradient(125deg, #082638eb, #072236cc);
+  backdrop-filter: blur(20px);
+}
+.plate9 h2 {
+  line-height: 1.05;
+}
+.plate9 .num9 {
+  color: #ffe0a3;
+}
+.front9 footer {
+  gap: 14px;
+  flex-wrap: wrap;
+  line-height: 1.5;
+}
+@media (min-width: 1001px) {
+  .next9 {
+    min-height: 400px;
+  }
+  .next9 .poster9 {
+    width: 210px;
+  }
+  .next9 .film9 .art9 {
+    object-position: center 40%;
+  }
+}
+@media (max-width: 760px) {
+  .mast {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .mast nav {
+    justify-content: flex-start;
+    gap: 6px;
+  }
+  .mast nav button,
+  .mast .language-link,
+  .mast .network {
+    font-size: 0.8rem;
+    padding: 7px 9px;
+    min-height: 40px;
+  }
+  .next9,
+  .hero9 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .modalHeader {
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .modalHeader .language-link,
+  .modalHeader #close {
+    padding: 7px 10px;
+    font-size: 0.85rem;
+  }
+  .modalHeader h2 {
+    font-size: 1rem;
+  }
+  .dock9 button {
+    gap: 6px;
+    padding-inline: 8px;
+  }
+  .dock9 img {
+    width: 36px;
+    height: 36px;
+  }
+  .dock9 span {
+    overflow-wrap: anywhere;
+  }
+  .dock9 span b {
+    line-height: 1.15;
+  }
+  .dock9 span small {
+    line-height: 1.21;
+  }
+  .actions > * {
+    max-width: 100%;
+  }
+}
+@media (max-width: 450px) {
+  .mast nav {
+    display: grid;
+    width: 100%;
+    grid-template-columns: auto auto minmax(0, 1fr);
+  }
+  .mast .network {
+    grid-column: 1/-1;
+    justify-content: center;
+    min-height: 34px;
+  }
+  .hero {
+    padding-block: 12px 18px;
+  }
+  .mast nav > * {
+    justify-content: center;
+  }
+}
+@supports not (backdrop-filter: blur(10px)) {
+  .plate9,
+  .mast .network,
+  .language-link {
+    background: #092432;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .plate9,
+  .mast .network,
+  .language-link {
+    background: #092432;
+    backdrop-filter: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .film9 .photo9,
+  .film9 .art9 {
+    transition: none;
+    animation: none;
+  }
+}
+
+@media (min-width: 1001px) {
+  .next9 .film9 .art9 {
+    object-position: center 26%;
+  }
+  .next9 .plate9 {
+    max-width: 485px;
+  }
+  .plate9 {
+    background: linear-gradient(125deg, #082638ed, #072236c9);
+  }
+}
+@media (max-width: 450px) {
+  .mast nav {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .mast .network {
+    min-height: 42px;
+  }
+  .mast nav button,
+  .mast .language-link {
+    min-height: 42px;
+  }
+}

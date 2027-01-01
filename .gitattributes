@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.png binary
+*.webp binary
+*.jpg binary
+*.wasm binary
+docs/data/*.js linguist-generated=true -diff
+docs/mundo/*.js linguist-generated=true -diff
+docs/bitacora.css linguist-generated=true -diff

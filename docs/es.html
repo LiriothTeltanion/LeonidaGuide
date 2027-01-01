@@ -1,0 +1,91 @@
+<!DOCTYPE html><html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data: https://www.powerpyx.com/wp-content/uploads/ https://gta6help.com/images/map/places/ https://media.gtaboom.com/variants/1600/media/images/ https://i.ytimg.com/vi/; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<title>Leonida · Guía de GTA VI</title><link rel="icon" href="icon.svg"><link rel="stylesheet" href="guia.css?v=90">
+<link rel="stylesheet" href="bitacora.css?v=90"><link rel="stylesheet" href="public.css"><meta name="description" content="Guía independiente de GTA VI en inglés y español. Explora las 200 misiones y el mapa, y guarda tu progreso en el navegador."><script defer="" src="data/entries.es.js"></script>
+<script defer="" src="data/stories.es.js"></script>
+<script defer="" src="data/geography.js"></script>
+<script defer="" src="data/open-map.js"></script>
+<script defer="" src="guide.js"></script>
+</head>
+<body>
+<header>
+ <div class="mast"><a href="#inicio" id="reset"><img src="icon.svg" alt="" width="32" height="32"><span>LEONIDA <b>VI</b><i class="v83">9.0</i></span></a>
+ <nav><a class="language-link" lang="en" hreflang="en" href="index.html">English</a><button id="evidence">Fuentes</button><button id="copy">Mi copia</button><button type="button" id="photoPermission" class="network" aria-pressed="false">Fotos en línea</button></nav></div>
+ <div class="hero">
+  <div><p class="eyebrow">GTA VI   /   Guía no oficial</p>
+  <h1>Leonida</h1><p class="deck">Del primer golpe al último secreto.</p></div>
+  <button id="progress" class="frost" title="Abrir mi recorrido"><span><strong id="done">0</strong> de <b id="max">2.182</b></span><span>Fichas completadas</span><progress value="0" max="2182"></progress></button>
+ </div>
+</header>
+<main>
+<section class="tour8" aria-label="Explorar Leonida">
+<button type="button" id="goMap8"><span>Mapa de Leonida</span><small>Plano y 3D · 10.777 puntos</small></button>
+<button type="button" id="goStory8"><span>Recorrido</span><small>200 fichas · 1.007 objetivos</small></button>
+<button type="button" id="goEnd8"><span>Finales</span><small>Decisiones con spoilers</small></button>
+<button type="button" id="goFull8"><span>Objetivo 100 %</span><small>Lista de requisitos</small></button>
+</section>
+<nav class="quick83" aria-label="Guía visual"><button id="roll83">Fotos de las 200 misiones</button><button id="map3d83">Mapa 3D</button></nav>
+<div class="rail82"><button class="glass82" id="trail82">Continuar misión ›</button><button id="train82">Academia de sigilo</button><button class="glass82" id="pins82">Lista del mapa</button></div>
+<section class="pier81" aria-label="Mi progreso">
+<button id="adventure81" type="button"><span><b>Mi aventura</b><small id="logCount81">En el mapa y las misiones</small></span></button>
+<button id="forks81" type="button">Mis decisiones</button>
+<button id="quests81" type="button">Por capítulo</button>
+<button hidden="" id="last81" type="button"></button>
+</section>
+<section class="desk frost" aria-label="Mi partida">
+ <button id="overview"><span>Mi partida</span><small id="stats">0 en curso · 0 favoritas</small></button>
+ <button id="journal"><span>Sesiones</span><small id="time"></small></button>
+ <button id="agenda"><span>Agenda <b id="agendaCount">0</b></span><small>Próximos pasos</small></button>
+ <button id="latest"><span>Historial</span><small>Ver y deshacer</small></button>
+ <button id="create" class="cta">＋ Nueva ficha</button>
+</section>
+<div class="bar">
+ <div class="search"><svg viewBox="0 0 24 24" width="20" aria-hidden="true"><circle cx="10" cy="10" r="7"></circle><path d="m15 15 6 6"></path></svg><input type="search" id="q" aria-label="Buscar en toda la guía" placeholder="Misión, zona, secreto o nota…" maxlength="180" autocomplete="off"></div>
+ <button id="filter" aria-expanded="false" aria-controls="filters">Filtros</button>
+ <button id="clear">Limpiar</button>
+ <button id="route">Mi ruta <b id="routeCount">0</b></button>
+ <button id="notes">Cuaderno</button>
+</div>
+<div id="filters" hidden="">
+ <label>Seguimiento<select id="status"><option value="">Todos</option><option value="todo">Pendientes de terminar</option><option value="playing">En curso</option><option value="done">Completadas</option><option value="retry">Reintentar</option><option value="fav">Favoritas</option><option value="notes">Con notas</option><option value="mine">Mis fichas propias</option><option value="personal">Con mis datos</option><option value="steps">Con objetivos marcados</option><option value="priority">Prioridad</option><option value="agenda">Con siguiente paso</option><option value="pins">Mis marcadores</option><option value="unknown">Sin confirmar en la guía</option></select></label>
+ <label>Tipo<select id="kind"></select></label><label>Zona de la guía<select id="zone"></select></label>
+ <label>Capítulo<select id="chapter"></select></label>
+</div>
+<div class="chips" id="layers" aria-label="Apartados"></div>
+<div class="mobile" aria-label="Vista"><button id="viewList" aria-pressed="true">Fichas</button><button id="zones83">Mapa</button><button id="viewMap" aria-pressed="false">Zonas</button></div>
+<div id="notice" role="status" hidden=""></div>
+<div id="workspace">
+ <section id="mapCard" class="frost">
+  <section id="inline83" aria-label="Mapa interactivo de la portada">
+ <div class="frontHead83"><div><h2>Leonida · calles</h2><small>Mundo vivo · 9.0</small></div><button id="expand83">Ampliar mapa ↗</button></div>
+ <div class="frontFilters83" aria-label="Puntos en la portada"><button id="best83" aria-pressed="true">Destacados</button><button id="all83" aria-pressed="false">Todos</button><button id="cityHome83">Vice City</button><button id="worldHome83">Todo el estado</button></div>
+ <div id="frontMap83"></div>
+ <p class="foot83">Arrastra para explorar. Toca un icono para ver su ficha o un grupo para acercarte.</p>
+ </section>
+ <details id="scheme83"><summary>Mis notas y zonas del atlas anterior</summary>
+ <div class="mapHeader"><div><h2>Zonas y notas propias</h2><span id="mapCount"></span></div>
+  <button id="zoomOut" aria-label="Alejar">−</button><button id="zoomIn" aria-label="Acercar">+</button><button id="fit" title="Restablecer mapa">Ajustar</button></div>
+  <div id="mapTools"><button type="button" id="open8" class="cta">Mapa con calles</button><button id="drop">＋ Marcador</button><button id="myMarks">Mis puntos</button><button id="geo">Otros mapas</button></div>
+ <div id="placing" hidden=""><p id="tip"></p><button id="centerMark">Marcar centro</button><button id="cancelMark">Cancelar</button></div>
+ <div id="mapPane" tabindex="0" aria-label="Mapa esquemático. Usa las flechas para mover, más y menos para ampliar. También puedes elegir zona en Filtros.">
+   <svg id="map" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1100" aria-hidden="true">
+   <defs><pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M50 0H0V50" stroke="#b1f0d2" stroke-opacity=".16" fill="none"></path></pattern></defs>
+   <rect width="1000" height="1100" fill="url(#grid)"></rect><g id="land"><polygon class="cty cty-lummox" points="60,70 300,55 560,62 940,70 925,305 610,300 95,305"><title>Leonida · Guía de GTA VI</title></polygon><polygon class="cty cty-leonard" points="610,300 925,305 930,420 905,565 610,565"><title>Leonida · Guía de GTA VI</title></polygon><polygon class="cty cty-kelly" points="95,305 610,300 610,565 575,715 165,725 120,620 135,520 100,410"><title>Leonida · Guía de GTA VI</title></polygon><polygon class="cty cty-vicedale" points="610,565 905,565 885,690 880,800 840,905 600,905 575,715"><title>Leonida · Guía de GTA VI</title></polygon><polygon class="cty cty-mariana" points="165,725 575,715 600,905 545,945 420,930 290,915 215,860 175,790"><title>Leonida · Guía de GTA VI</title></polygon><ellipse class="lake" cx="420" cy="430" rx="72" ry="44"><title>Leonida · Guía de GTA VI</title></ellipse><path class="swamp" d="M230 780 q40 -20 80 0 t80 0 t80 0 M250 820 q40 -20 80 0 t80 0 t80 0 M270 860 q40 -20 80 0 t80 0"></path><path class="mtn" d="M420 140 l30 -45 l30 45 M470 140 l40 -60 l40 60 M540 140 l30 -40 l30 40"></path><rect class="beach" x="896" y="660" width="20" height="190" rx="9" transform="rotate(4 906 755)"><title>Leonida · Guía de GTA VI</title></rect><ellipse class="key" cx="600" cy="960" rx="16" ry="7" transform="rotate(-12 600 960)"></ellipse><ellipse class="key" cx="566" cy="966" rx="16" ry="7" transform="rotate(-11 566 966)"></ellipse><ellipse class="key" cx="533" cy="971" rx="15" ry="7" transform="rotate(-11 533 971)"></ellipse><ellipse class="key" cx="499" cy="977" rx="15" ry="7" transform="rotate(-10 499 977)"></ellipse><ellipse class="key" cx="466" cy="983" rx="14" ry="7" transform="rotate(-10 466 983)"></ellipse><ellipse class="key" cx="432" cy="989" rx="14" ry="7" transform="rotate(-9 432 989)"></ellipse><ellipse class="key" cx="399" cy="994" rx="13" ry="7" transform="rotate(-9 399 994)"></ellipse><ellipse class="key" cx="365" cy="1000" rx="13" ry="7" transform="rotate(-8 365 1000)"></ellipse><ellipse class="key" cx="331" cy="1006" rx="13" ry="7" transform="rotate(-7 331 1006)"></ellipse><ellipse class="key" cx="298" cy="1011" rx="12" ry="7" transform="rotate(-7 298 1011)"></ellipse><ellipse class="key" cx="264" cy="1017" rx="12" ry="7" transform="rotate(-6 264 1017)"></ellipse><ellipse class="key" cx="231" cy="1023" rx="11" ry="7" transform="rotate(-6 231 1023)"></ellipse><ellipse class="key" cx="197" cy="1029" rx="11" ry="7" transform="rotate(-5 197 1029)"></ellipse><ellipse class="key" cx="164" cy="1034" rx="10" ry="7" transform="rotate(-5 164 1034)"></ellipse><ellipse class="key" cx="130" cy="1040" rx="10" ry="7" transform="rotate(-4 130 1040)"></ellipse><circle class="vc" cx="760" cy="765" r="82"></circle></g>
+   <g id="labels"></g><g id="path"></g></svg>
+   <div id="pins"></div>
+   <span class="degree" aria-hidden="true">N ↑</span><span class="scale" id="scale">1×</span>
+  </div>
+  <div class="mapFoot"><div id="zoneLegend">Pulsa un círculo para ver las fichas de la zona.</div><button id="offMap">Sin zona</button></div>
+  <p class="provenance">Dibujo de la guía 5.2. Cada círculo agrupa fichas por zona aproximada. Sin GPS ni conexión con la consola.</p></details>
+ </section>
+ <section id="cards" class="frost"><div class="headrow"><div><h2 id="heading">Explorar fichas</h2><p role="status" id="summary"></p></div><button id="resume" hidden="">Continuar</button></div>
+ <div id="choice" hidden=""></div>
+ <div id="list"></div><button id="more" hidden="">Ver más</button></section>
+</div>
+<p id="storageMark" role="status">Avance local · Haz una copia para cambiar de dispositivo</p><footer><span>Guía no oficial · Edición 9.0</span><span>Datos de Leonida 5.2 y anotaciones propias. <button id="quality">Cómo leer las fuentes</button></span><span>Guía de aficionados sin afiliación con Rockstar Games ni Take-Two. Contiene spoilers. · <a href="https://github.com/LiriothTeltanion/LeonidaGuide" rel="noreferrer">GitHub</a></span></footer>
+</main>
+<dialog id="detail" aria-labelledby="modalTitle"><div class="modalHeader"><h2 id="modalTitle"></h2><a class="language-link" lang="en" hreflang="en" href="index.html">English</a><button id="close" aria-label="Cerrar">Cerrar</button></div><div id="body"></div></dialog>
+
+</body></html>

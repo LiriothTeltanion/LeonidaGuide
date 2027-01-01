@@ -1,0 +1,58 @@
+# Leonida · GTA VI field guide
+
+**[Read in English](https://liriothteltanion.github.io/LeonidaGuide/)**  ·  **[Leer en español](https://liriothteltanion.github.io/LeonidaGuide/es.html)**  ·  [Explore the map](https://liriothteltanion.github.io/LeonidaGuide/#3d)  ·  [Sources and credits](docs/CREDITS.md)
+
+Pick up where you left off. Leonida pairs a mission journal with an interactive map. Mark one objective, switch languages, and the guide opens the same mission with your checkmark intact.
+
+[![Leonida home page with a prologue checklist and seven illustrated chapter cards](images/1440-home.jpg)](https://liriothteltanion.github.io/LeonidaGuide/)
+
+> **Spoilers ahead.** An independent fan project. Mission details and pin locations come from community research and can change. The artwork illustrates the guide. It is not gameplay footage.
+
+## 🎮 Try it in a minute
+
+<img align="right" width="195" src="images/390-mission.jpg" alt="Mobile mission reader with the language switch, checklist, and spoiler summary">
+
+1. Open the [first mission](https://liriothteltanion.github.io/LeonidaGuide/#m1). Check the first task under **View objectives**.
+2. Select **Español** in the reader. The mission ID stays in the address bar and the checked step carries over.
+3. Open the [map](https://liriothteltanion.github.io/LeonidaGuide/#3d). Filter by a collection, zoom in, then track a visit separately from a pickup.
+4. Open **Backup** before changing browsers. Export the JSON file and keep it private. It can include your own text.
+
+The Pages edition runs without sign-in. Progress is stored for this browser and site. Clearing browser data also clears the local journal. The guide never reads or modifies console saves. Optional **Online photos** requests images from external publishers.
+
+### Inside the guide
+
+| Section | Contents |
+| --- | --- |
+| [Mission gallery](https://liriothteltanion.github.io/LeonidaGuide/#fotos) | 150 story and 50 side missions, with 1,007 individual objectives |
+| [Decisions](https://liriothteltanion.github.io/LeonidaGuide/#decisiones) | 39 choices across 35 missions |
+| [Atlas](https://liriothteltanion.github.io/LeonidaGuide/#atlas8) | 10,777 locations across 109 categories, including 224 mission links |
+| [Journal](https://liriothteltanion.github.io/LeonidaGuide/#partida) | Progress, notes and routes across 2,182 guide entries |
+
+[![The Leonida map with buildings, street labels, collection markers and a matching location list](images/1440-3d.jpg)](https://liriothteltanion.github.io/LeonidaGuide/#3d)
+
+## How the guide works
+
+- **One reader, two editions.** Each HTML entry point loads its own stories and records. Both use the same IDs for progress. English labels never serve as database keys.
+- **Map layers.** Canvas handles markers and the flat map. The [WebGL renderer](renderer/motor3d.js) uses Three.js and [custom shaders](renderer/shaders.js) to draw the city. Heights are illustrative. Choose the flat view on a slower device.
+- **Reproducible checks.** Node checks structural parity, sources, step counts, mission artwork and pin references. These checks cannot verify the accuracy of a walkthrough or availability of every external site.
+
+### Run locally
+
+Use a local HTTP server for consistent browser storage and asset loading. No API key or package installation is needed for the Pages edition.
+
+```sh
+git clone https://github.com/LiriothTeltanion/LeonidaGuide.git
+cd LeonidaGuide
+node --test tests/*.test.mjs
+python -m http.server 8080 --bind 127.0.0.1 --directory docs
+```
+
+Open [the English guide](http://127.0.0.1:8080/) or [la guía en español](http://127.0.0.1:8080/es.html). Use Node.js 24 for the checks.
+
+## Help improve a location
+
+Open an issue with the mission number or map category, what you saw, game version and a public source if available. Avoid private saves, account information and spoilers in issue titles. Please review the [source-specific reuse terms](docs/CREDITS.md) before contributing media.
+
+[Kevin Cusnir](https://github.com/LiriothTeltanion) · [More projects and music](https://linktr.ee/kevincusnir)
+
+Built with AI-assisted tooling; I reviewed, tested and can explain every change.
