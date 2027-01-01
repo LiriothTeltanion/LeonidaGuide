@@ -326,3 +326,157 @@
   .hero9:has(.film9>.art9[src^='covers/']) .plate9{max-width:100%;width:100%}
   .hero9:has(.film9>.art9[src^='covers/']) .credit9{top:7px;right:7px;font-size:0.67rem}
 }
+
+
+/* Geographic video references inherit the reader's ink, mint and sand palette. */
+.walk8 #openTours {
+  border-color: #8ee6c0a8;
+  color: #c3ffe9;
+}
+.areaTours {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  color: #effaf6;
+}
+.areaTours .tourControls {
+  display: flex;
+  align-items: end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.areaTours .tourField {
+  display: grid;
+  gap: 6px;
+  color: #c3e1db;
+  font-size: .89rem;
+  font-weight: 700;
+  min-width: 0;
+  flex: 1 1 180px;
+}
+.areaTours select {
+  width: 100%;
+  min-width: 0;
+  color: #f8fffd;
+  background: #0a2634;
+  border: 1px solid #91c6b5;
+  font: inherit;
+}
+.areaTours :is(select, button, summary, a) {
+  min-height: 44px;
+}
+.areaTours :is(select, button, summary, a):focus-visible {
+  outline: 3px solid #ffe0ac;
+  outline-offset: 3px;
+}
+.areaTours :is(h3, p) {
+  margin: 0;
+  line-height: 1.45;
+}
+.areaTours .tourNote, .areaTours .tourDetails, .areaTours .tourEmpty {
+  font-size: .9rem;
+  color: #c7dcde;
+}
+.areaTours .tourStatus {
+  font-size: .83rem;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  color: #aceed8;
+  font-weight: 700;
+}
+.tourList {
+  display: grid;
+  gap: 10px;
+}
+.areaTours .tourRow {
+  padding: 14px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  background: #113342;
+  border: 1px solid #a8dbc953;
+  border-radius: 15px;
+  box-shadow: inset 0 1px 0 #ffffff0e, 0 5px 9px #020e1714;
+}
+@supports (backdrop-filter: blur(1px)) {
+  @media (prefers-reduced-transparency: no-preference) {
+    .areaTours .tourRow {
+      background: linear-gradient(110deg, #173d45c9, #0f2e40be);
+      backdrop-filter: blur(12px);
+    }
+  }
+}
+.areaTours .tourCopy {
+  flex: 1 1 168px;
+  overflow-wrap: anywhere;
+}
+.areaTours h3 {
+  color: #f8f4e9;
+  font-size: 1.09rem;
+  line-height: 1.2;
+}
+.areaTours .tourCaption {
+  color: #b2edd9;
+  font-size: .95rem;
+  margin: 4px 0;
+}
+.areaTours .tourCue,
+.areaTours .tourWarning {
+  color: #ffdfb1;
+  font-size: .9rem;
+  margin-top: 3px;
+}
+.areaTours :is(a, .tourCue, .tourDetails) {
+  font-variant-numeric: tabular-nums;
+}
+.areaTours .tourRow a {
+  background: #0a2836;
+  color: #ffe1ae;
+  font-size: .93rem;
+  font-weight: 700;
+  text-underline-offset: .2em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #efc99296;
+  border-radius: 12px;
+  padding: 7px 12px;
+  min-width: 96px;
+}
+.areaTours .tourRow a:hover {
+  color: #fff;
+  border-color: currentColor;
+}
+.areaTours .tourRange {
+  display: block;
+  color: #d1e1e3;
+  font-size: .85rem;
+}
+.areaTours .tourJump {
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  color: #f8f4e9;
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: .22em;
+  text-decoration-color: #94e2c39c;
+  min-height: 32px;
+}
+.areaTours .tourJump:hover {
+  color: #c0ffe4;
+}
+.areaTours .tourExtra .tourRow {
+  margin-top: 8px;
+}
+@media (max-width: 380px) {
+  .areaTours .tourRow {
+    padding: 12px;
+  }
+  .areaTours .tourRow a {
+    width: 100%;
+  }
+}

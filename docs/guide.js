@@ -3060,6 +3060,62 @@
       south = Math.min(...rangeY) - pad,
       north = Math.max(...rangeY) + pad;
     const project = cam ? cam.project : (x, y) => [x + w * 0.5, y + h * 0.5];
+    // Large coastlines and roads may cross behind a tilted camera at street zoom.
+    // Clip in homogeneous coordinates, before the perspective divide. This keeps
+    // Canvas from rasterising off-screen segments millions of pixels long.
+    const marginX = w * 0.5 + 24, marginY = h * 0.5 + 24;
+    const planes = [
+      ([x, , z]) => marginX * z + x,
+      ([x, , z]) => marginX * z - x,
+      ([, y, z]) => marginY * z + y,
+      ([, y, z]) => marginY * z - y,
+    ];
+    const intersect = (a, b, t) => [
+      a[0] + t * (b[0] - a[0]),
+      a[1] + t * (b[1] - a[1]),
+      a[2] + t * (b[2] - a[2]),
+    ];
+    function traceClipped(points, line) {
+      const move = ([x, y, z]) => c.moveTo(w * 0.5 + x / z, h * 0.5 + y / z);
+      const draw = ([x, y, z]) => c.lineTo(w * 0.5 + x / z, h * 0.5 + y / z);
+      if (line) {
+        // Keep disconnected spans separate, even on dashed railway lines.
+        let pen = false;
+        for (let i = 1; i < points.length; i++) {
+          let a = points[i - 1], b = points[i], visible = true;
+          for (const plane of planes) {
+            const p = plane(a), q = plane(b);
+            if (p < 0 && q < 0) { visible = false; break; }
+            if (p < 0) a = intersect(a, b, p / (p - q));
+            else if (q < 0) b = intersect(a, b, p / (p - q));
+          }
+          if (visible) {
+            if (!pen || a !== points[i - 1]) move(a);
+            draw(b);
+          }
+          pen = visible && b === points[i];
+        }
+        return;
+      }
+      // Clip each polygon ring separately to preserve the even-odd fill rule.
+      for (const plane of planes) {
+        if (!points.length) return;
+        const next = [];
+        let a = points[points.length - 1], p = plane(a);
+        for (const b of points) {
+          const q = plane(b);
+          if ((p < 0) !== (q < 0)) next.push(intersect(a, b, p / (p - q)));
+          if (q >= 0) next.push(b);
+          a = b;
+          p = q;
+        }
+        points = next;
+      }
+      if (points.length < 3) return;
+      move(points[0]);
+      for (let i = 1; i < points.length; i++) draw(points[i]);
+      c.closePath();
+    }
     const fill = [
       '#254953',
       '#f4b875',
@@ -3105,6 +3161,7 @@
           const len = (words[off] & 65535) + 65536 * (words[off + 1] & 65535);
           off += 2;
           const end = off + len * 2;
+          const clip = cam && r.dim * unit > Math.min(w, h) * 0.55 ? [] : null;
           let prevX = -1e6,
             prevY = -1e6,
             first = true;
@@ -3116,7 +3173,10 @@
             prevY = b;
             const x = (a * 0.5 - cx) * unit,
               y = (cy - b * 0.5) * unit;
-            if (cam) {
+            if (clip) {
+              const v = x * cam.sn + y * cam.cs;
+              clip.push([x * cam.cs - y * cam.sn, v * cam.ct, 1 - (v * cam.st) / cam.f]);
+            } else if (cam) {
               const [px, py] = project(x, y);
               if (first) c.moveTo(px, py);
               else c.lineTo(px, py);
@@ -3124,7 +3184,8 @@
             else c.lineTo(x + w * 0.5, y + h * 0.5);
             first = false;
           }
-          if (!r.line) c.closePath();
+          if (clip) traceClipped(clip, r.line);
+          else if (!r.line) c.closePath();
           painted++;
         }
       }
@@ -3164,44 +3225,159 @@
         }
       }
     }
-    // The footprints are mapped. Only their vertical dimension is illustrative.
+    // Keep the vector fallback usable when GPU acceleration is unavailable. These
+    // heights and surface details are illustrative, just like the WebGL layer.
     if (houses.length) {
-      const dep = (r) => ((r.a + r.u) / 2 - cx) * cam.sn + (cy - (r.y + r.v) / 2) * cam.cs;
-      houses.sort((p, q) => dep(p) - dep(q));
+      const path = (pts) => {
+        c.moveTo(...pts[0]);
+        for (let i = 1; i < pts.length; i++) c.lineTo(...pts[i]);
+        c.closePath();
+      };
       const face = (pts, color, stroke) => {
         c.beginPath();
-        for (const [x, y] of pts) c.lineTo(x, y);
-        c.closePath();
+        path(pts);
         c.fillStyle = color;
         c.fill();
         if (stroke) {
           c.strokeStyle = stroke;
-          c.lineWidth = 0.7;
+          c.lineWidth = 0.8;
           c.stroke();
         }
       };
+      const lerp = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
+      // Spend the extra strokes on nearby facades, where there are pixels for them.
+      const compact = w < 600 || houses.length > 380;
+      const blocks = [];
       for (const r of houses) {
+        const dx = ((r.a + r.u) * 0.5 - cx) * unit,
+          dy = (cy - (r.y + r.v) * 0.5) * unit;
+        const [x, y] = project(dx, dy);
+        const pad = r.dim * unit + 32;
+        if (x < -pad || x > w + pad || y < -pad || y > h * 1.36 + pad) continue;
         const len = (words[r.start] & 65535) + 65536 * (words[r.start + 1] & 65535);
-        const x0 = (r.a + r.u) * 0.5,
-          y0 = (r.y + r.v) * 0.5;
-        const v = project((x0 - cx) * unit, (cy - y0) * unit);
-        if (v[0] < -100 || v[0] > w + 100 || v[1] < -100 || v[1] > h + 160) continue;
-        const height = clamp(Math.sqrt((r.u - r.a) * (r.v - r.y)) * 0.47, 4, 32) * Math.min(unit, 1.4);
-        const bottom = [],
-          top = [];
-        for (let i = r.start + 2; i < r.start + 2 + 2 * len; i += 2) {
-          const x = (words[i] / 2 - cx) * unit,
-            y = (cy - words[i + 1] / 2) * unit;
-          bottom.push(project(x, y));
-          top.push(project(x, y, height));
-        }
+        const ring = [];
+        let area = 0;
         for (let i = 0; i < len; i++) {
-          const j = (i + 1) % len,
-            l = bottom[i],
-            z = bottom[j];
-          face([l, z, top[j], top[i]], Math.abs(l[0] - z[0]) > Math.abs(l[1] - z[1]) ? '#42768a' : '#345567');
+          const j = r.start + 2 + 2 * i, k = r.start + 2 + 2 * ((i + 1) % len);
+          area += words[j] * words[k + 1] - words[k] * words[j + 1];
+          ring.push([(words[j] / 2 - cx) * unit, (cy - words[j + 1] / 2) * unit]);
         }
-        face(top, r.dim > 60 ? '#c1b493' : '#9abfc2', '#274e65');
+        if (!area) continue;
+        const span = Math.sqrt(Math.abs(area) / 8);
+        const seed = Math.abs((r.a * 14 + r.y * 22) | 0) % 5;
+        // Long narrow footprints include walkways and piers. Keep their relief low.
+        const slim = span * span / Math.max(1, r.dim) < 4;
+        const rise = slim ? 2.5 : clamp(span * (0.52 + seed * 0.081), 4, 68);
+        const height = Math.min(h * 0.36, rise * unit);
+        const base = ring.map(([x, y]) => project(x, y));
+        const top = ring.map(([x, y]) => project(x, y, height));
+        const shadow = height > 5 && span * unit > (compact ? 21 : 13)
+          ? ring.map(([x, y]) => project(x + height * 0.78, y - height * 0.45))
+          : null;
+        blocks.push({ ring, base, top, shadow, height, seed, span, area, dx, dy, depth: dx * cam.sn + dy * cam.cs });
+      }
+      blocks.sort((p, q) => p.depth - q.depth);
+      // Paint the whole ground pass first. Shadow direction is fixed in map
+      // space so it rotates with the streets, independently of the camera.
+      c.fillStyle = 'rgba(4,20,38,.39)';
+      c.strokeStyle = 'rgba(7,23,32,.42)';
+      c.lineWidth = clamp(unit * 2, 1, 5);
+      for (const { base, shadow, area } of blocks) {
+        if (!shadow) continue;
+        // Trace only the outer silhouette. Many overlapping quads in a single
+        // path are expensive to tessellate on software-only browsers.
+        c.beginPath();
+        let previous;
+        for (let i = 0; i < base.length; i++) {
+          const j = (i + 1) % base.length;
+          const [x, y] = base[i], [u, v] = base[j], [a, b] = shadow[i];
+          const edge = ((u - x) * (b - y) - (v - y) * (a - x)) * area > 0 ? shadow : base;
+          if (!previous) c.moveTo(...edge[i]);
+          else if (edge !== previous) c.lineTo(...edge[i]);
+          c.lineTo(...edge[j]);
+          previous = edge;
+        }
+        c.closePath();
+        c.fill();
+        if (unit > 0.8 && (!compact || unit > 1.6)) {
+          c.beginPath();
+          path(base);
+          c.stroke();
+        }
+      }
+      const palette = [
+        ['#16364e', '#39748c', '#91c7ca', '#bdd5d0'],
+        ['#293e56', '#56758a', '#e6cb98', '#dfc597'],
+        ['#143b52', '#307489', '#85d2cf', '#93b7bc'],
+        ['#363955', '#726e81', '#f7c599', '#e1b3a3'],
+        ['#1b3d55', '#36617a', '#79abc2', '#c6cec7'],
+      ];
+      for (const { ring, base, top, height, seed, span, area, dx, dy } of blocks) {
+        const colors = palette[seed], sign = Math.sign(area);
+        for (let i = 0; i < ring.length; i++) {
+          const j = (i + 1) % ring.length;
+          const l = base[i], r = base[j], a = top[i], b = top[j];
+          const cross = (r[0] - l[0]) * (a[1] - l[1]) - (r[1] - l[1]) * (a[0] - l[0]);
+          if (sign * cross >= 0) continue;
+          const vx = ring[j][0] - ring[i][0], vy = ring[j][1] - ring[i][1];
+          const sun = sign * (vy * 0.86 + vx * 0.5) / (Math.hypot(vx, vy) || 1);
+          const side = sun > 0.25 ? colors[2] : sun > -0.32 ? colors[1] : colors[0];
+          const wall = [l, r, b, a];
+          const pixels = Math.hypot(l[0] - a[0], l[1] - a[1]);
+          const width = Math.hypot(l[0] - r[0], l[1] - r[1]);
+          if (width < 8 || pixels < 8 || width * pixels < (compact ? 250 : 135)) {
+            face(wall, side);
+            continue;
+          }
+          if (pixels * width > (compact ? 900 : 530)) {
+            const gradient = c.createLinearGradient(l[0], l[1], a[0], a[1]);
+            gradient.addColorStop(0, colors[0]);
+            gradient.addColorStop(1, side);
+            face(wall, gradient);
+          } else face(wall, side);
+          const rows = Math.min(15, Math.floor(pixels / 4.2), Math.ceil(span / 5));
+          const cols = Math.min(18, Math.floor(width / 7));
+          if (rows) {
+            c.beginPath();
+            for (let k = 0; k < rows; k++) {
+              const t = (k + 0.56) / rows;
+              c.moveTo(...lerp(l, a, t));
+              c.lineTo(...lerp(r, b, t));
+            }
+            c.lineWidth = Math.min(3, (pixels / rows) * 0.50);
+            c.strokeStyle = 'rgba(11,37,62,.48)';
+            c.stroke();
+          }
+          if (cols > 2 && pixels * width > (compact ? 560 : 320)) {
+            c.beginPath();
+            for (let k = 1; k < cols; k++) {
+              c.moveTo(...lerp(l, r, k / cols));
+              c.lineTo(...lerp(a, b, k / cols));
+            }
+            c.strokeStyle = 'rgba(214,241,238,.34)';
+            c.lineWidth = 0.85;
+            c.stroke();
+          }
+        }
+        face(top, colors[3], span * unit > 22 ? '#eff4df9a' : null);
+        if (span * unit < (compact ? 50 : 38) || height < 12) continue;
+        // Clip the skylight and service core to the roof. No additional data or
+        // animation is needed, and concave footprints keep their original shape.
+        c.save();
+        c.clip();
+        const size = Math.min(span * unit, 200);
+        const panel = (x, y, a, b, z) =>
+          [[-a, -b], [a, -b], [a, b], [-a, b]].map(([u, v]) =>
+            project(dx + (x + u) * size, dy + (y + v) * size, height + z * size),
+          );
+        face(panel(0.06, -0.05, 0.22, 0.14, 0), 'rgba(20,41,63,.38)');
+        face(panel(0, 0, 0.19, 0.12, 0.035), '#446983', '#edf0dc');
+        if (size > 42) {
+          face(panel(0, 0, 0.17, 0.10, 0.08), '#d7e4d9', '#faf4d9');
+          for (const x of [-0.08, 0.08]) face(panel(x, 0, 0.046, 0.047, 0.08), '#516d7a');
+          for (const x of [-0.13, 0.13]) face(panel(x, 0.24, 0.105, 0.061, 0.01), '#419ba5', '#f8efda');
+        }
+        c.restore();
       }
     }
     if (legend) {
@@ -3504,6 +3680,9 @@
         view9.off = true;
         view9.engine = null;
         c.remove();
+        // The fallback draws its own markers. Retire the old WebGL overlay
+        // before the next frame so pinned thumbnails cannot linger on pan.
+        for (const media of view9.maps.keys()) media.querySelector(':scope>.pins9')?.remove();
         document.documentElement.classList.remove('has9');
         wake9();
       });
@@ -3545,21 +3724,23 @@
     pins9(media, w, h, v);
     return true;
   }
+  const reducedMotion9 = matchMedia('(prefers-reduced-motion: reduce)');
   function draw9() {
     const o = view9.engine.opciones;
     o.hora = hour9();
     o.trafico = view9.traffic;
     o.edificios = view9.last.blocks;
-    view9.engine.pintar(view9.last, performance.now() / 1000);
+    // Keep traffic in place across zooms, lighting changes and marker redraws.
+    view9.engine.pintar(view9.last, reducedMotion9.matches ? 0 : performance.now() / 1000);
   }
   /* Water and traffic move only while somebody looks: 30 frames a second, then rest. */
   function loop9() {
-    if (view9.run || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (view9.run || reducedMotion9.matches) return;
     view9.run = true;
     let prev = 0;
     const step = (t) => {
       const c = view9.canvas;
-      if (!view9.engine || !c.isConnected || document.hidden || t - view9.seen > 40000) {
+      if (!view9.engine || !c.isConnected || document.hidden || reducedMotion9.matches || t - view9.seen > 40000) {
         view9.run = false;
         return;
       }
@@ -3616,8 +3797,8 @@
       mark();
       wake9();
     });
-    cars.title = renderLabel('Tráfico');
-    cars.setAttribute('aria-label', renderLabel('Tráfico'));
+    cars.title = renderLabel('Tráfico ilustrativo');
+    cars.setAttribute('aria-label', cars.title);
     glyph(cars, 'M4 16v-3.2L6.2 8H17.8L20 12.8V16ZM4 12.8H20M6.5 16v2.2M17.5 16v2.2M7 14.4h1.4M15.6 14.4H17');
     box.append(cars);
     const pic = button('', () => {
@@ -6243,7 +6424,7 @@
       credit82.textContent = use ? 'N ↑ · © OpenGTAMap contributors' : flatCredit82;
       hints82.textContent = use
         ? renderLabel(
-            'Contornos comunitarios de edificios. Las alturas son ilustrativas. Activa Solo calles para despejar la vista.',
+            'Contornos comunitarios de edificios. Las alturas y el tráfico son ilustrativos. Activa Solo calles para despejar la vista.',
           )
         : renderLabel(
             'Volúmenes simbólicos en ubicaciones del atlas. No representan alturas, huellas de edificios ni relieve reales.',
@@ -6313,6 +6494,9 @@
       t0 = 0;
     const basic = () => Math.min(canvas.clientWidth / 13900, canvas.clientHeight / 18500);
     const unit8 = () => basic() * mag;
+    // The street model has more detail than the flat reference imagery.
+    // Keep restored and interactive views within the same limits.
+    const maxZoom = () => depth82 ? 420 : 140;
     const pos8 = (x, y) => [
       (x - cx) * unit8() + canvas.clientWidth / 2,
       (cy - y) * unit8() + canvas.clientHeight / 2,
@@ -6412,6 +6596,7 @@
       '3D',
       () => {
         depth82 = !depth82;
+        mag = Math.min(mag, maxZoom());
         setState(perspective82, depth82);
         perspective82.textContent = depth82 ? renderLabel('Plano') : '3D';
         perspective82.setAttribute(
@@ -6482,7 +6667,7 @@
     }
     function zoom82(factor, x, y) {
       const [dx, dy] = camera82().offset(x, y);
-      mag = clamp(mag * factor, 1, 140);
+      mag = clamp(mag * factor, 1, maxZoom());
       const [tx, ty] = camera82().offset(x, y);
       cx += dx - tx;
       cy += dy - ty;
@@ -6908,7 +7093,7 @@
         return;
       }
       const u = unit8();
-      mag = clamp(mag * factor, 1, 140);
+      mag = clamp(mag * factor, 1, maxZoom());
       cx += x / u - x / unit8();
       cy -= y / u - y / unit8();
       clip8();
@@ -7563,7 +7748,7 @@
       if (at.is3d) perspective82.click();
       cx = at.cx;
       cy = at.cy;
-      mag = clamp(at.mag / (basic() || 0.02), 1, 140);
+      mag = clamp(at.mag / (basic() || 0.02), 1, maxZoom());
       if (at.is3d) {
         yaw82 = at.yaw;
         tilt82 = at.pitch;
@@ -7773,6 +7958,15 @@
     if (p) trackPair81(box, p, x.id);
     if (box.children.length) host.append(box);
   }
+  function showAreaTours(requested = '') {
+    window.showLeonidaTours({
+      english, el, button, link, modal, setHash, zones: D.zones,
+      back: () => {
+        walk8();
+        $('openTours')?.focus();
+      },
+    }, requested);
+  }
   function walk8(start = '') {
     const host = modal(renderLabel('Recorrido · con spoilers'), 'recorrido'),
       panel = el('div', 'walk8'),
@@ -7869,6 +8063,11 @@
       media.scrollIntoView({ block: 'center' });
     });
     bar.prepend(openVideos);
+    if (window.showLeonidaTours) {
+      const tours = button(english ? 'Area videos' : 'Vídeos por zona', () => showAreaTours());
+      tours.id = 'openTours';
+      bar.prepend(tours);
+    }
     let pageSize = 34;
     function paint() {
       items.replaceChildren();
@@ -11363,6 +11562,9 @@
     if (id === 'fuentes') sources();
     if (id === 'finales' || id === 'finales100') finales8(id === 'finales' ? 'finales' : '100');
     if (id === 'recorrido') walk8();
+    if ((id === 'paseos' || id.startsWith('paseos:')) && window.showLeonidaTours) {
+      showAreaTours(id.slice('paseos:'.length));
+    }
     if (id === 'aventura' || id === 'decisiones' || id === 'capitulos')
       log81(id === 'aventura' ? 'pins' : id === 'decisiones' ? 'choices' : 'missions');
     if (id === 'atlas8') atlas8();
