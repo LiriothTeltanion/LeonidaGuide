@@ -2945,7 +2945,7 @@
   /* One timestamp per visited pin or finale record, so two devices can add different points offline. */
   function clean8(raw, result, asTime) {
     const input = raw.extras8 ?? {};
-    assert(obj(input) && Object.keys(input).length < 12000);
+    assert(obj(input) && Object.keys(input).length < 24000);
     for (const [k, e] of Object.entries(input)) {
       assert(/^(?:map[a-f0-9]{16}|final[A-Za-z0-9]{1,60})$/.test(k) && obj(e));
       const v = e.value;
@@ -4171,6 +4171,20 @@
     d.append(s);
     host.append(d);
   }
+  /* A line of directions per point reported on Open GTA 6 Map. Spoilers stay folded. */
+  const OPEN9 = window.LeonidaPlayers || { d: {}, s: {} };
+  function open9(host, p) {
+    const d = OPEN9.d[p[0]],
+      n = OPEN9.s[p[0]];
+    if (!d) return;
+    if (!n) {
+      host.append(el('p', 'open9', d));
+      return;
+    }
+    const t = el('details', 'open9 spoil9');
+    t.append(el('summary', '', renderLabel('Ver qué es (con spoiler)')), el('b', '', n), el('p', '', d));
+    host.append(t);
+  }
   const ICON9 = {
     t: 112,
     c: 12,
@@ -4289,6 +4303,9 @@
       'vehicle-rentals',
       'waink-scans',
       'yellow-loot-boxes',
+      'weapon-pickups',
+      'wildlife',
+      'vehicle-spawns',
     ],
   };
   /* Edition 9 · living world, original icon set and shared view settings.
@@ -8853,6 +8870,7 @@
             [
               p[4],
               p.source,
+              OPEN9.s[p[0]] ? '' : OPEN9.d[p[0]],
               p[5],
               ...(G9.r[p[0]] || []).slice(0, 2),
               named8(p),
@@ -8978,6 +8996,7 @@
         controls,
       );
       house9(result, p);
+      open9(result, p);
       code9(result, p);
       pointU9(result, p);
       if (guide) result.append(el('p', 'sub8', guide));
@@ -11352,6 +11371,13 @@
     if (!choices81.has(key)) choices81.set(key, []);
     choices81.get(key).push(row);
   }
+  // The three categories added with the player reports borrow the colour and line drawing of their closest relative.
+  for (const [k, q] of [
+    ['wildlife', 'rare-animals'],
+    ['weapon-pickups', 'unique-weapons'],
+    ['vehicle-spawns', 'standout-vehicles'],
+  ])
+    art81[k] ??= art81[q];
   for (const [key, [, path]] of Object.entries(art81)) icons81[key] = new Path2D(path);
   const mList81 = all.filter((x) => x.layer === 'mision' || x.type === 'm-secundaria');
   const cat81 = new Map();
@@ -11740,7 +11766,7 @@
       ),
     );
     const query = el('div', 'filters81'),
-      seek = inputField(query, renderLabel('Buscar entre los 109 iconos'), '', 'search'),
+      seek = inputField(query, renderLabel('Buscar entre los 112 iconos'), '', 'search'),
       pickGroup = pick(
         query,
         renderLabel('Ver categorías'),
@@ -12493,7 +12519,7 @@
           status: r.status,
           decisions,
         };
-        if (Object.keys(memory.extras8).length >= 11999 || !guardarExtra8('finalTry82' + uid(), t)) {
+        if (Object.keys(memory.extras8).length >= 23999 || !guardarExtra8('finalTry82' + uid(), t)) {
           result.textContent = renderLabel('No se pudo guardar. Haz una copia en Mi copia.');
           return;
         }
@@ -12603,7 +12629,7 @@
     const t = bindings82().find((t) => t.pin === p[0]),
       before = memory.extras8['map' + p[0]],
       key = 'map' + p[0];
-    if (!before && Object.keys(memory.extras8).length >= 11999) return false;
+    if (!before && Object.keys(memory.extras8).length >= 23999) return false;
     setFlag82(p, value);
     let ok;
     if (t && current(t.id).checked.includes(t.i) !== value) ok = updateStep82(t, value);
