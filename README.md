@@ -41,7 +41,7 @@ On the [hosted guide](https://leonida-guide.kevincusnir.chatgpt.site/), open **B
 | --- | --- |
 | [Mission gallery](https://liriothteltanion.github.io/LeonidaGuide/#fotos) | 150 story and 50 side missions, with 1,007 individual objectives |
 | [Decisions](https://liriothteltanion.github.io/LeonidaGuide/#decisiones) | 39 choices across 35 missions |
-| [Atlas](https://liriothteltanion.github.io/LeonidaGuide/#atlas8) | 11,634 locations across 109 categories, including 224 mission links |
+| [Atlas](https://liriothteltanion.github.io/LeonidaGuide/#atlas8) | 15,605 locations across 112 categories, including 224 mission links |
 | [One-time only](https://liriothteltanion.github.io/LeonidaGuide/#unicos) | 166 missable items, secrets and unique weapons, grouped by chapter |
 | [Official gallery](https://liriothteltanion.github.io/LeonidaGuide/#galeria) | Links to 307 official screenshots, loaded only after you allow online photos |
 | [Journal](https://liriothteltanion.github.io/LeonidaGuide/#partida) | Progress, notes and routes across 2,182 guide entries |
@@ -53,6 +53,10 @@ On the [hosted guide](https://leonida-guide.kevincusnir.chatgpt.site/), open **B
 [![Ocean Beach on the flat map, where shops, cafés and buildings each wear their own drawing and name](images/atlas-signs.jpg)](https://kevincusnir.com/leonida#punto-97f4e11c832be0e0)
 
 Shops, cars, fish, watches and weapons wear their own drawing instead of a shared category icon. Buildings have a miniature, and some list the real address that inspired them. Landmarks without a public reference use a miniature in the style of their area, and the entry says so.
+
+### Directions from other players
+
+Version 9.3 adds 3,971 places reported by players: loot crates, encounters, parked vehicles, hidden packages, weapons, secrets and animals. Each one opens with a line of directions in English and Spanish. Names that would spoil a surprise stay folded until you open them. The reports have not been checked one by one.
 
 ### Before a door closes
 
@@ -83,7 +87,7 @@ For example, [the rainy walk in Ambrosia](https://kevincusnir.com/leonida#paseos
 - **Map layers.** Canvas handles markers and the flat map. The [WebGL renderer](renderer/motor3d.js) uses Three.js and [custom shaders](renderer/shaders.js) to draw the city. Heights are illustrative. Choose the flat view on a slower device.
 - **Reproducible checks.** Node checks structural parity, sources, step counts, mission artwork and pin references. These checks cannot verify the accuracy of a walkthrough or availability of every external site.
 
-### Filtering 11,634 locations
+### Filtering 15,605 locations
 
 The [Blood kernel](blood/package/atlas.blood) compiles to a 5,416-byte WebAssembly module. It selects up to five nearby stops in one pass and scans a compact index for structured filters and falls back to JavaScript when needed. The reader defers 33.7 MB of uncompressed map data until needed. [Architecture and benchmarks](server/integration.md) · [Optional account checkpoints](server/README.md)
 
@@ -95,7 +99,7 @@ Run `node tests/home.browser.mjs` to check search, chapter covers, focus after f
 
 Run `node tests/tours.browser.mjs` to check both languages, all area links, spoiler controls, long tours and the location preserved when switching languages. The browser test blocks external requests.
 
-`tests/finds.test.mjs` checks that both languages share the same places, drawings, one-time finds and codes, and that every drawing exists.
+`tests/finds.test.mjs` checks that both languages share the same places, directions, drawings, one-time finds and codes, that every drawing exists, and that every location can be marked and restored from a backup.
 
 Run `node tests/backup.browser.mjs` to check private JSON transfers between clean browser sessions, including merge conflicts, previous backups, map counts, invalid files and interrupted reads. The tests use fictional data and block outside requests.
 

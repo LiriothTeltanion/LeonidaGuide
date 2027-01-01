@@ -122,3 +122,8 @@ figure.poster9{width:clamp(200px,33cqi,390px);aspect-ratio:3/2}.np9{width:150px;
 .stop9 li details,.rev9 li details{border:0;background:none;padding:0;margin:0;box-shadow:none;backdrop-filter:none;min-width:0}
 html[lang=en] :is(.stop9,.rev9) summary span:after{content:'How to do it'}
 html[lang=en] :is(.stop9,.rev9) details[open] summary span:after{content:'Hide'}
+
+/* Directions reported by players */
+.open9{margin:0;padding:11px 14px;border-radius:14px;color:#eefcff;background:#0d3a4eb8;border:1px solid #9fe9ff3d;line-height:1.45;overflow-wrap:anywhere}
+.spoil9 summary{cursor:pointer;font-weight:700;color:#ffd9a0;min-height:26px}.spoil9 summary:focus-visible{outline:3px solid #ffe2ac;outline-offset:3px;border-radius:8px}
+.spoil9 b{display:block;margin-top:8px}.spoil9 p{margin:4px 0 0}

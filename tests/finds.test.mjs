@@ -7,7 +7,7 @@ const file = (name) => new URL('../docs/' + name, import.meta.url);
 const read = (name) => fs.readFileSync(file(name), 'utf8');
 const load = (lang) => {
   const scope = vm.createContext({ window: {} });
-  const names = ['geography', 'landmarks', 'names.' + lang, 'signs', 'finds.' + lang];
+  const names = ['geography', 'landmarks', 'names.' + lang, 'players.' + lang, 'signs', 'finds.' + lang];
   for (const name of names) vm.runInContext(read('data/' + name + '.js'), scope);
   return scope.window;
 };
@@ -20,7 +20,8 @@ test('Both languages share the same map records, places and drawings', () => {
   const stable = (w) => w.Leonida8.points.map(([id, kind, x, y]) => [id, kind, x, y]);
   same(stable(en), stable(es));
   assert.equal(en.LeonidaPlaces.x.length, 857);
-  assert.equal(points.size, 11634);
+  assert.equal(points.size, 15605);
+  assert.equal(Object.keys(en.Leonida8.categories).length, 112);
   assert.equal(en.Leonida8.points.length, points.size);
   for (const p of en.LeonidaPlaces.x) {
     assert.ok(en.Leonida8.categories[p[1]], p[1]);
@@ -28,6 +29,24 @@ test('Both languages share the same map records, places and drawings', () => {
   }
   for (const w of [en, es]) for (const p of w.Leonida8.points) assert.ok(p[4].trim(), p[0]);
   same(Object.keys(en.Leonida8.categories), Object.keys(es.Leonida8.categories));
+});
+
+test('Every record can be saved: the backup only accepts 16 hex digits after "map"', () => {
+  for (const id of points.keys()) assert.match(id, /^[a-f0-9]{16}$/);
+  const guide = fs.readFileSync(file('guide.js'), 'utf8');
+  for (const [, ceiling] of guide.matchAll(/extras8\)\.length >= (\d+)/g)) assert.ok(+ceiling > points.size);
+  assert.ok(+guide.match(/Object\.keys\(input\)\.length < (\d+)/)[1] > points.size);
+});
+
+test('Player reports carry directions in both languages and hide the name of a spoiler', () => {
+  same(Object.keys(en.LeonidaPlayers.d), Object.keys(es.LeonidaPlayers.d));
+  same(Object.keys(en.LeonidaPlayers.s), Object.keys(es.LeonidaPlayers.s));
+  assert.equal(Object.keys(en.LeonidaPlayers.d).length, 3971);
+  for (const w of [en, es])
+    for (const [id, name] of Object.entries(w.LeonidaPlayers.s)) {
+      const p = w.Leonida8.points.find((x) => x[0] === id);
+      assert.ok(name.trim() && p[4] !== name && /spoiler/.test(p[4]), id);
+    }
 });
 
 test('Every drawing named by the data is present and small', () => {
