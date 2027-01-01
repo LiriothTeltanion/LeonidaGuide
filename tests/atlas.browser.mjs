@@ -79,6 +79,19 @@ async function checkAtlas(browser, lang, width) {
     await page.waitForFunction(() =>
       document.querySelector('#detail .count8')?.innerText.startsWith('8 '),
     );
+    // The sticky header used to obscure the primary action when the keyboard
+    // opened a lower result. Returning should restore that exact row.
+    const sixth = dialog.locator('.results8 .row8').nth(5);
+    await sixth.press('Enter');
+    await mark.waitFor();
+    const focusVisible = (node) => {
+      const box = node.getBoundingClientRect();
+      const center = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+      return node === document.activeElement && node.contains(center);
+    };
+    await page.waitForFunction(focusVisible, await mark.elementHandle());
+    await dialog.locator('.focus8').getByRole('button', { name: /^(Volver a los resultados|Back to results|Return to results)$/i }).press('Enter');
+    await page.waitForFunction(focusVisible, await sixth.elementHandle());
     await dialog.locator('.row8').first().press('Enter');
     assert.ok(await mark.evaluate((el) => el === document.activeElement), 'Focus on selected location');
     await page.keyboard.press('Space');
@@ -88,15 +101,41 @@ async function checkAtlas(browser, lang, width) {
     assert.match(hash, /^#punto-/);
     for (let i = 0; i < 12; i++) await canvas.press('+');
     await expectZoom(420);
+    // Keep Ctrl shortcuts available to the browser's own page zoom.
+    await canvas.press('Control+-');
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    await expectZoom(420);
 
     if (gpu) {
       const world = scene.locator('canvas.world9');
       await world.waitFor({ timeout: 45000 });
       await scene.locator('.pins9').waitFor({ state: 'attached' });
+      if (width < 500) {
+        for (const [w, h] of [[320, 568], [568, 320], [667, 375]]) {
+          await page.setViewportSize({ width: w, height: h });
+          const tools = scene.locator('.hours9 button');
+          await tools.last().scrollIntoViewIfNeeded();
+          assert.equal(await tools.count(), 7);
+          const contained = await scene.evaluate((node) => {
+            const box = node.getBoundingClientRect();
+            const credit = node.querySelector('.credit8').getBoundingClientRect();
+            return [...node.querySelectorAll('.hours9 button')].every((button) => {
+              const r = button.getBoundingClientRect();
+              return r.width > 0 && r.height > 0 && r.top >= box.top && r.bottom <= box.bottom &&
+                r.left >= box.left && r.right <= box.right &&
+                (r.bottom <= credit.top || r.top >= credit.bottom || r.left >= credit.right || r.right <= credit.left);
+            });
+          });
+          assert.ok(contained, 'Lighting controls clipped or covering the attribution at ' + w);
+          await tools.last().click({ trial: true });
+        }
+        await page.setViewportSize({ width, height: 928 });
+      }
       await world.evaluate((el) =>
         el.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext(),
       );
       await page.waitForFunction(() => !document.querySelector('canvas.world9, .pins9'));
+      await scene.locator('.hours9').waitFor({ state: 'hidden' });
     }
     // Exercise a fresh draw on the fallback, including after forced context loss.
     await canvas.press('ArrowLeft');

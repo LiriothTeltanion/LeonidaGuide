@@ -38,12 +38,16 @@ On the [hosted guide](https://leonida-guide.kevincusnir.chatgpt.site/), open **B
 
 <p>
   <a href="https://kevincusnir.com/leonida#3d"><img src="images/atlas-street.jpg" width="72%" alt="Three cars on a sunlit street between towers, seen from above in the illustrative map" /></a>
-  <a href="https://kevincusnir.com/leonida/es#paseos"><img src="images/tours-es.jpg" width="21%" alt="Spanish area selector with timed links to videos from Vice City to Ambrosia" /></a>
+  <a href="https://kevincusnir.com/leonida/es#paseos:long:kelly%7Cambrosia"><img src="images/tours-long-es.jpg" width="21%" alt="Two long chapters in Ambrosia with their start times and durations in Spanish" /></a>
 </p>
 
 The 3D view zooms to 420× for a closer look at façades, roofs, shadows and passing vehicles. The flat view stops at 140×. Traffic is illustrative and can be switched off. Building details and vehicle positions are approximations. The map falls back to Canvas if WebGL is lost.
 
-[Area videos](https://kevincusnir.com/leonida#paseos) · [Vídeos por zona](https://kevincusnir.com/leonida/es#paseos) opens a bilingual index of 47 long-form videos. The 86 areas have different coverage. Some have a dedicated walk and others share a chapter, a flight or a mission. Times come from public video listings. Opening a video takes you to YouTube.
+**[Area videos](https://kevincusnir.com/leonida#paseos)** · **[Vídeos por zona](https://kevincusnir.com/leonida/es#paseos)** · [Original six destinations](images/tours-es.jpg)
+
+Explore 55 YouTube videos indexed across 86 areas. Each video runs at least 20 minutes. A visit to one place can be much shorter. Choose [long tours](https://kevincusnir.com/leonida#paseos:long) or [paseos largos](https://kevincusnir.com/leonida/es#paseos:long) to find 27 areas with a dedicated tour or a continuous chapter of at least 20 minutes. Select an area name to see its other qualifying tours.
+
+For example, [the rainy walk in Ambrosia](https://kevincusnir.com/leonida#paseos:long:kelly%7Cambrosia) starts at 3:47:50 and lasts 26:18. The link opens YouTube at that point. Playback continues past the chapter. Times come from public listings and chapter markers.
 
 ## How the guide works
 
@@ -58,6 +62,8 @@ The [Blood kernel](blood/package/atlas.blood) compiles to a 5,416-byte WebAssemb
 [Lucia’s prologue](images/lucia.jpg) · [Jason at the marina](images/jason.jpg) · [Previous cover](images/1440-home.jpg)
 
 With Playwright and Chromium available, run `node tests/atlas.browser.mjs` to check map zoom, keyboard focus, selection, language switching and context loss. Run it again with `--disable-webgl` to check the Canvas path directly.
+
+Run `node tests/tours.browser.mjs` to check both languages, all area links, spoiler controls, long tours and the location preserved when switching languages. The browser test blocks external requests.
 
 ### Run locally
 

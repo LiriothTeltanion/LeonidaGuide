@@ -1,4 +1,12 @@
 'use strict';
+// A three-hour upload may only spend seconds at the selected stop. Count a
+// dedicated listing or one continuous, unshared chapter, never a sum of visits.
+const sustainedTourSeconds = ({ video, stop }) => {
+  if (!['walk', 'drive', 'transit', 'boat', 'explore'].includes(video.kind) || stop.shared) return 0;
+  if (stop.start === null) return stop.source === 'listing' ? video.duration : 0;
+  return stop.until - stop.start;
+};
+
 // Hosts may prohibit fetch even for same-origin files. The adjacent data script
 // is static, shared by both locales, and never contacts a streaming provider.
 window.showLeonidaTours = ({ english, el, button, link, modal, setHash, zones, back }, requested) => {
@@ -53,17 +61,48 @@ window.showLeonidaTours = ({ english, el, button, link, modal, setHash, zones, b
   const label = el('label', 'tourField', tr('Explore a place', 'Explorar una zona'));
   const field = el('select');
   field.id = 'tourZone';
-  field.add(new Option(tr('Six destinations', 'Seis destinos'), ''));
-  for (const [key, county] of Object.entries(counties)) {
-    const group = el('optgroup');
-    group.label = county + ' County';
-    const keys = [...byZone.keys()].filter((name) => name.startsWith(key + '|'));
-    keys.sort((a, b) => nameOf(a).localeCompare(nameOf(b), lang));
-    for (const name of keys) group.append(new Option(nameOf(name), name));
-    field.append(group);
-  }
-  field.value = byZone.has(requested) ? requested : '';
   label.append(field);
+  const minutes = data.minimumSeconds / 60;
+  const longTours = new Map();
+  for (const [key, rows] of byZone) {
+    const matches = rows.filter((row) => sustainedTourSeconds(row) >= data.minimumSeconds);
+    if (matches.length) longTours.set(key, matches.sort((a, b) => sustainedTourSeconds(b) - sustainedTourSeconds(a)));
+  }
+  const longFilter = el('label', 'tourFilter');
+  const toggle = el('input');
+  toggle.type = 'checkbox';
+  toggle.id = 'tourLong';
+  const areaCount = longTours.size + tr(' areas', ' zonas');
+  longFilter.append(toggle, el('span', '', tr('Tours of ', 'Paseos de ') + minutes +
+    tr(' min or more', ' min o más')), el('span', 'tourCount', areaCount));
+  const localeSort = (a, b) => nameOf(a).localeCompare(nameOf(b), lang);
+  const destinations = [...longTours.keys()].sort(localeSort);
+  function options(selected) {
+    field.replaceChildren();
+    field.add(new Option(toggle.checked ? tr('All areas', 'Todas las zonas') :
+      tr('Six destinations', 'Seis destinos'), ''));
+    // Keep a location with no long tour selected until the reader chooses a
+    // different one. Never silently send them to another area or a story video.
+    for (const [key, county] of Object.entries(counties)) {
+      const group = el('optgroup');
+      group.label = county + ' County';
+      const keys = [...byZone.keys()].filter((name) => name.startsWith(key + '|'));
+      for (const name of keys.sort(localeSort)) {
+        if (!toggle.checked || name === selected || longTours.has(name)) {
+          const option = new Option(nameOf(name), name);
+          if (toggle.checked && !longTours.has(name)) option.className = 'tourUnavailable';
+          group.append(option);
+        }
+      }
+      if (group.childElementCount) field.append(group);
+    }
+    field.value = byZone.has(selected) ? selected : '';
+  }
+  // The mode precedes the existing county|place key, so old links keep working.
+  const isLongLink = requested === 'long' || requested?.startsWith('long:');
+  const destination = isLongLink ? requested.slice('long:'.length) : requested;
+  toggle.checked = isLongLink && (!destination || byZone.has(destination));
+  options(destination);
   const intro = el('p', 'tourNote', tr(
     'YouTube opens in a new tab. Locations and events may contain spoilers.',
     'YouTube se abre en otra pestaña. Los lugares y los eventos pueden revelar sorpresas.',
@@ -79,12 +118,16 @@ window.showLeonidaTours = ({ english, el, button, link, modal, setHash, zones, b
     'We checked public YouTube listings and chapter markers on 1 January 2027. Videos run at least 20 minutes. A chapter may be shorter or cover several places. Its end is a guide, not a playback limit.',
     'Cotejamos las fichas públicas y los capítulos de YouTube el 1 de enero de 2027. Cada vídeo dura al menos 20 minutos. Un capítulo puede ser más corto o abarcar varios lugares. Al terminar el tramo, el vídeo sigue.',
   )));
-  root.append(controls, intro, status, list, about);
+  about.append(el('p', '', tr(
+    'The long tour filter counts a full tour of one area or one continuous chapter. It leaves out shared chapters, flights, missions and collectible guides.',
+    'El filtro de paseos largos cuenta un recorrido por una zona o un capítulo continuo. Excluye los capítulos compartidos, los vuelos, las misiones y las guías de coleccionables.',
+  )));
+  root.append(controls, longFilter, intro, status, list, about);
   const isExtra = (v) => v.kind === 'story' || v.kind === 'collect';
   const rank = ({ video, stop }) => {
     if (isExtra(video)) return -3;
     if (video.kind === 'flight') return -2;
-    if (stop.shared && stop.start === null) return -1;
+    if (stop.source === 'route-start' || (stop.shared && stop.start === null)) return -1;
     return stop.start === null ? video.duration : stop.until - stop.start;
   };
   function tile({ id, video, stop }, feature) {
@@ -95,7 +138,8 @@ window.showLeonidaTours = ({ english, el, button, link, modal, setHash, zones, b
     const total = format(video.duration);
     const heading = el('h3', '', feature ? place : video.title[lang]);
     const caption = el('p', 'tourCaption', feature ? video.title[lang] : names[video.kind]);
-    const details = el('p', 'tourDetails', video.channel + ' · ' + total + (timed ? tr(' total', ' en total') : ''));
+    const fullRoute = timed || stop.shared || stop.source === 'route-start';
+    const details = el('p', 'tourDetails', video.channel + ' · ' + total + (fullRoute ? tr(' total', ' en total') : ''));
     const copy = el('div', 'tourCopy');
     copy.append(heading, caption, details);
     if (point) {
@@ -104,6 +148,9 @@ window.showLeonidaTours = ({ english, el, button, link, modal, setHash, zones, b
       const cue = el('p', 'tourCue', segment + ' · ' + format(stop.until - stop.start));
       cue.append(el('span', 'tourRange', point));
       copy.append(cue);
+    } else if (stop.source === 'route-start') {
+      copy.append(el('p', 'tourCue', tr('Route starts here · Time in this area unknown',
+        'La ruta empieza aquí · Sin duración confirmada en la zona')));
     } else if (stop.shared) {
       copy.append(el('p', 'tourCue', tr('Route · arrival time unknown', 'Ruta sin minuto de llegada')));
     }
@@ -118,25 +165,48 @@ window.showLeonidaTours = ({ english, el, button, link, modal, setHash, zones, b
     row.append(copy, a);
     return row;
   }
+  function jump(key) {
+    options(key);
+    paint();
+    field.focus();
+  }
+  function preview(entry, name) {
+    const row = tile(entry, { name });
+    const browse = button(name, () => jump(entry.stop.zone), 'tourJump');
+    const prefix = toggle.checked ? tr('Long tours in ', 'Paseos largos en ') : tr('All videos for ', 'Todos los vídeos de ');
+    browse.setAttribute('aria-label', prefix + name);
+    row.querySelector('h3').replaceChildren(browse);
+    list.append(row);
+  }
   function paint() {
     const key = field.value;
-    setHash(key ? 'paseos:' + key : 'paseos');
+    setHash('paseos' + (toggle.checked ? ':long' : '') + (key ? ':' + key : ''));
     list.replaceChildren();
+    if (toggle.checked) {
+      if (!key) {
+        status.textContent = tr('Longest tour in each area', 'El paseo más largo de cada zona');
+        for (const zone of destinations) preview(longTours.get(zone)[0], nameOf(zone));
+        return;
+      }
+      const rows = longTours.get(key) || [];
+      status.textContent = nameOf(key) + ' · ' + tr('Long tours', 'Paseos largos') + ' · ' + rows.length;
+      if (!rows.length) {
+        list.append(el('p', 'tourEmpty', tr(
+          'No single tour or chapter of this length is listed for this area.',
+          'Todavía no hay un paseo o capítulo de esa duración para esta zona.',
+        )), button(tr('See all videos here', 'Ver todos los vídeos de la zona'), () => {
+          toggle.checked = false;
+          jump(key);
+        }), button(tr('Explore ', 'Explorar ') + areaCount, () => jump('')));
+      }
+      for (const row of rows) list.append(tile(row));
+      return;
+    }
     if (!key) {
       status.textContent = tr('Six places to start', 'Seis lugares para empezar');
       for (const feature of data.featured) {
         const match = byZone.get(feature.zone)?.find((row) => row.id === feature.id);
-        if (match) {
-          const row = tile(match, feature);
-          const browse = button(feature.name, () => {
-            field.value = feature.zone;
-            paint();
-            field.focus();
-          }, 'tourJump');
-          browse.setAttribute('aria-label', tr('All videos for ', 'Todos los vídeos de ') + feature.name);
-          row.querySelector('h3').replaceChildren(browse);
-          list.append(row);
-        }
+        if (match) preview(match, feature.name);
       }
       return;
     }
@@ -156,6 +226,19 @@ window.showLeonidaTours = ({ english, el, button, link, modal, setHash, zones, b
       list.append(spoiler);
     }
   }
-  field.addEventListener('change', paint);
+  toggle.addEventListener('change', () => {
+    options(field.value);
+    paint();
+  });
+  field.addEventListener('change', () => {
+    // Keep native keyboard navigation intact while browsing the list.
+    const unavailable = field.querySelector('.tourUnavailable');
+    if (unavailable && !unavailable.selected) {
+      const group = unavailable.parentElement;
+      unavailable.remove();
+      if (!group.childElementCount) group.remove();
+    }
+    paint();
+  });
   paint();
 };
