@@ -347,7 +347,7 @@ window.leonidaEnglish = {
     'WebGL 2 no disponible': 'WebGL 2 unavailable',
     'Sin gráfica: se usa el mapa clásico': 'Graphics unavailable. Using classic map',
     'Luz del mapa': 'Map lighting',
-    Tráfico: 'Traffic',
+    'Tráfico ilustrativo': 'Illustrative traffic',
     'Misiones con foto': 'Mission photos',
     'Jason y Lucia': 'Jason and Lucia',
     'Ilustración propia': 'Original illustration',
@@ -435,8 +435,8 @@ window.leonidaEnglish = {
     Clásico: 'Classic',
     'Calles y edificios · 16 dic 2026': 'Streets and buildings · Dec 16, 2026',
     'Reconstrucción previa al lanzamiento': 'Pre-release reconstruction',
-    'Contornos comunitarios de edificios. Las alturas son ilustrativas. Activa Solo calles para despejar la vista.':
-      'Community building outlines with illustrative heights. Choose Streets only for a clearer view.',
+    'Contornos comunitarios de edificios. Las alturas y el tráfico son ilustrativos. Activa Solo calles para despejar la vista.':
+      'Community building outlines with illustrative heights and traffic. Choose Streets only for a clearer view.',
     'Volúmenes simbólicos en ubicaciones del atlas. No representan alturas, huellas de edificios ni relieve reales.':
       'These shapes represent atlas locations. Building heights, footprints and terrain are illustrative.',
     'Contrastar con GTA6Help': 'Compare with GTA6Help',

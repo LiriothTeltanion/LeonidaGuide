@@ -1,6 +1,6 @@
 # Leonida · GTA VI field guide
 
-**[Read in English](https://liriothteltanion.github.io/LeonidaGuide/)**  ·  **[Leer en español](https://liriothteltanion.github.io/LeonidaGuide/es.html)**  ·  [Explore the map](https://liriothteltanion.github.io/LeonidaGuide/#3d)  ·  [Sources and credits](docs/CREDITS.md)
+**[Read in English](https://kevincusnir.com/leonida)**  ·  **[Leer en español](https://kevincusnir.com/leonida/es)**  ·  [Explore the map](https://liriothteltanion.github.io/LeonidaGuide/#3d)  ·  [Sources and credits](docs/CREDITS.md)
 
 **[Save mission progress across devices](https://leonida-guide.kevincusnir.chatgpt.site/#copia)** · [Guardar misiones en mi cuenta](https://leonida-guide.kevincusnir.chatgpt.site/es.html#copia)
 
@@ -19,7 +19,7 @@ Pick up where you left off. Leonida pairs a mission journal with an interactive 
 3. Open the [map](https://liriothteltanion.github.io/LeonidaGuide/#3d). Filter by a collection, zoom in, then track a visit separately from a pickup.
 4. Open **Backup** before changing browsers. Export the JSON file and keep it private. It can include your own text.
 
-The Pages edition runs without sign-in. Progress is stored for this browser and site. Clearing browser data also clears the local journal. The guide never reads or modifies console saves. Optional **Online photos** requests images from external publishers.
+The Pages edition ([English](https://liriothteltanion.github.io/LeonidaGuide/) · [Español](https://liriothteltanion.github.io/LeonidaGuide/es.html)) runs without sign-in. Progress is stored for this browser and site. Clearing browser data also clears the local journal. The guide never reads or modifies console saves. Optional **Online photos** requests images from external publishers.
 
 On the [hosted guide](https://leonida-guide.kevincusnir.chatgpt.site/), open **Backup** and select **Check my backup**. Sign in to save or restore mission checkmarks. Notes, map pins and decisions stay on your device. Each website has separate browser storage. To switch from Pages, export a JSON backup there and import it on the hosted guide.
 
@@ -34,6 +34,17 @@ On the [hosted guide](https://leonida-guide.kevincusnir.chatgpt.site/), open **B
 
 [![The Leonida map with buildings, street labels, collection markers and a matching location list](images/1440-3d.jpg)](https://liriothteltanion.github.io/LeonidaGuide/#3d)
 
+### From a city block to a video chapter
+
+<p>
+  <a href="https://kevincusnir.com/leonida#3d"><img src="images/atlas-street.jpg" width="72%" alt="Three cars on a sunlit street between towers, seen from above in the illustrative map" /></a>
+  <a href="https://kevincusnir.com/leonida/es#paseos"><img src="images/tours-es.jpg" width="21%" alt="Spanish area selector with timed links to videos from Vice City to Ambrosia" /></a>
+</p>
+
+The 3D view zooms to 420× for a closer look at façades, roofs, shadows and passing vehicles. The flat view stops at 140×. Traffic is illustrative and can be switched off. Building details and vehicle positions are approximations. The map falls back to Canvas if WebGL is lost.
+
+[Area videos](https://kevincusnir.com/leonida#paseos) · [Vídeos por zona](https://kevincusnir.com/leonida/es#paseos) opens a bilingual index of 47 long-form videos. The 86 areas have different coverage. Some have a dedicated walk and others share a chapter, a flight or a mission. Times come from public video listings. Opening a video takes you to YouTube.
+
 ## How the guide works
 
 - **One reader, two editions.** Each HTML entry point loads its own stories and records. Both use the same IDs for progress. English labels never serve as database keys.
@@ -45,6 +56,8 @@ On the [hosted guide](https://leonida-guide.kevincusnir.chatgpt.site/), open **B
 The [Blood kernel](blood/package/atlas.blood) compiles to a 5,416-byte WebAssembly module. It selects up to five nearby stops in one pass and scans a compact index for structured filters and falls back to JavaScript when needed. The reader defers 33.7 MB of uncompressed map data until needed. [Architecture and benchmarks](server/integration.md) · [Optional account checkpoints](server/README.md)
 
 [Lucia’s prologue](images/lucia.jpg) · [Jason at the marina](images/jason.jpg) · [Previous cover](images/1440-home.jpg)
+
+With Playwright and Chromium available, run `node tests/atlas.browser.mjs` to check map zoom, keyboard focus, selection, language switching and context loss. Run it again with `--disable-webgl` to check the Canvas path directly.
 
 ### Run locally
 

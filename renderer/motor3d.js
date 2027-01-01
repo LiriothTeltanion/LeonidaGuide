@@ -4,14 +4,15 @@ import { WebGLRenderer, Scene, Camera, Mesh, BufferGeometry, BufferAttribute, In
   Matrix4, Vector2, Vector3, Vector4, Color, Texture, LinearFilter, ClampToEdgeWrapping, NoColorSpace, WebGLRenderTarget, DepthTexture, UnsignedIntType,
   LessEqualCompare, DoubleSide, FrontSide, ConeGeometry, CylinderGeometry, IcosahedronGeometry, LinearSRGBColorSpace, ShapeUtils, DataArrayTexture, LinearMipmapLinearFilter, RepeatWrapping, RGBAFormat } from 'three';
 import * as G from './shaders.js';
+import { createTraffic } from './traffic.js';
 const rgb = (r, g, b, k = 1) => new Vector3(...[r, g, b].map(v => Math.pow(v / 255, 2.2) * k));
 /* columns and floors drawn in each facade: condo, glass, deco, stucco, office */
 const CELLS = [[8, 6.9], [8, 8], [6.8, 6.7], [8, 7.7], [8, 6.9]];
 const HOURS = {
   amanecer: { sun: [.80, .34, .42], col: rgb(255, 190, 138, 3.6), sky: rgb(156, 172, 226, .72), amb: rgb(176, 140, 130, .40), haze: rgb(255, 196, 176, .95), night: .12 },
-  dia: { sun: [-.66, .56, .44], col: rgb(255, 224, 178, 3.55), sky: rgb(132, 164, 212, .76), amb: rgb(172, 154, 130, .38), haze: rgb(150, 178, 206, .84), night: 0 },
+  dia: { sun: [-.67, .67, .39], col: rgb(255, 230, 198, 3.05), sky: rgb(143, 182, 222, .78), amb: rgb(162, 156, 143, .43), haze: rgb(150, 178, 206, .84), night: 0 },
   atardecer: { sun: [-.84, .30, .30], col: rgb(255, 184, 116, 3.9), sky: rgb(124, 136, 196, .80), amb: rgb(140, 116, 112, .42), haze: rgb(236, 168, 138, .74), night: .42 },
-  noche: { sun: [.42, .74, .46], col: rgb(120, 150, 230, .52), sky: rgb(48, 66, 128, .85), amb: rgb(46, 40, 78, .6), haze: rgb(40, 40, 92, .7), night: 1 }
+  noche: { sun: [.42, .74, .46], col: rgb(131, 174, 223, .55), sky: rgb(56, 82, 132, .85), amb: rgb(46, 40, 78, .6), haze: rgb(40, 40, 92, .7), night: 1 }
 };
 async function unpack(src) {
   const b = Uint8Array.fromBase64 ? Uint8Array.fromBase64(src.body) : Uint8Array.from(atob(src.body), c => c.charCodeAt(0));
@@ -23,18 +24,101 @@ async function unpack(src) {
 }
 function city(d) {
   const P = [], H = [], N = [], L = [], I = [], X = []; let v = 0, at = 0;
-  const vert = (x, y, z, h, n, l, i) => { P.push(Math.round(x), Math.round(y)); H.push(Math.max(0, Math.round(z)), Math.round(h)); N.push(...n); L.push(Math.min(65535, Math.round(l))); I.push(i[0], i[1], 0, 0); return v++; };
+  const vert = (x, y, z, h, n, l, i) => { P.push(Math.round(x), Math.round(y)); H.push(Math.max(0, Math.round(z)), Math.round(h)); N.push(...n); L.push(Math.min(65535, Math.round(l))); I.push(i[0], i[1], i[2] || 0, i[3] || 0); return v++; };
   function prism(r, z0, z1, h, inf, cap) {
     const n = r.length / 2; let l = 0;
     for (let i = 0; i < n; i++) {
       const j = (i + 1) % n, ax = r[2 * i], ay = r[2 * i + 1], bx = r[2 * j], by = r[2 * j + 1], q = Math.hypot(bx - ax, by - ay) || 1, nx = Math.round((by - ay) / q * 120), ny = Math.round(-(bx - ax) / q * 120), N4 = [nx, ny, 0, 0];
-      const a = vert(ax, ay, z0, h, N4, l, inf), b = vert(bx, by, z0, h, N4, l + q * 5, inf), c = vert(bx, by, z1, h, N4, l + q * 5, inf), e = vert(ax, ay, z1, h, N4, l, inf);
+      // Negative N.w is the position along a wall. Preserve the continuous perimeter for texture seams.
+      const edge = [inf[0], inf[1], inf[2], inf[2] ? z1 - h : Math.min(255, Math.round(q))];
+      const end = [nx, ny, 0, -100];
+      const a = vert(ax, ay, z0, h, N4, l, edge), b = vert(bx, by, z0, h, end, l + q * 5, edge);
+      const c = vert(bx, by, z1, h, end, l + q * 5, edge), e = vert(ax, ay, z1, h, N4, l, edge);
       X.push(a, b, c, a, c, e); l += q * 5;
     }
     if (cap) {
       const pts = []; for (let i = 0; i < n; i++) pts.push(new Vector2(r[2 * i], r[2 * i + 1]));
-      const o = v; for (let i = 0; i < n; i++) vert(r[2 * i], r[2 * i + 1], z1, h, [0, 0, 120, 0], 0, inf);
+      const o = v;
+      // Rectangular fittings can reuse L and N.w as local roof UVs, without a new vertex stream.
+      for (let i = 0; i < n; i++) {
+        const u = inf[2] && (i === 1 || i === 2) ? 10 : 0, t = inf[2] && i >= 2 ? 1 : 0;
+        vert(r[2 * i], r[2 * i + 1], z1, h, [0, 0, 120, t], u, inf[2] ? [inf[0], inf[1], inf[2], z1 - h] : inf);
+      }
       for (const [a, b, c] of ShapeUtils.triangulateShape(pts, [])) X.push(o + a, o + b, o + c);
+    }
+  }
+  // All fittings are illustrative. Fit them inside the actual outline, even on L-shaped roofs.
+  // The source stores horizontal coordinates in half-metres and heights in decimetres.
+  function roof(r, h, st, seed) {
+    if (!st || h < 90) return;
+    let longest = 0, ux = 1, uy = 0;
+    for (let i = 0; i < r.length; i += 2) {
+      const j = (i + 2) % r.length, x = r[j] - r[i], y = r[j + 1] - r[i + 1], len = Math.hypot(x, y);
+      if (len > longest) { longest = len; ux = x / len; uy = y / len; }
+    }
+    // Align rows to the longest edge, rather than to the map grid.
+    let west = Infinity, east = -Infinity, north = -Infinity, south = Infinity;
+    const p = [];
+    for (let i = 0; i < r.length; i += 2) {
+      const x = r[i] * ux + r[i + 1] * uy, y = r[i + 1] * ux - r[i] * uy;
+      p.push([x, y]);
+      west = Math.min(west, x); east = Math.max(east, x);
+      south = Math.min(south, y); north = Math.max(north, y);
+    }
+    const width = east - west, depth = north - south;
+    if (Math.min(width, depth) < 13) return;
+    // Centre inside the polygon plus no segment crossing the box. Include rounding clearance.
+    function fits(x, y, a, b) {
+      let inside = false;
+      for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
+        const ax = p[i][0] - x, ay = p[i][1] - y, bx = p[j][0] - x, by = p[j][1] - y;
+        if ((ay > 0) !== (by > 0) && ax + ay * (bx - ax) / (ay - by) > 0) inside = !inside;
+        if (Math.min(ax, bx) > a || Math.max(ax, bx) < -a || Math.min(ay, by) > b || Math.max(ay, by) < -b) continue;
+        if (Math.abs(ax * by - ay * bx) <= a * Math.abs(by - ay) + b * Math.abs(bx - ax)) return false;
+      }
+      return inside;
+    }
+    function box(x, y, a, b, z, height, kind) {
+      const corners = [];
+      for (const [s, t] of [[-a, -b], [a, -b], [a, b], [-a, b]]) {
+        corners.push((x + s) * ux - (y + t) * uy, (x + s) * uy + (y + t) * ux);
+      }
+      prism(corners, z, z + height, h, [st, seed, kind], true);
+    }
+    const tower = st === 3 || st === 4;
+    const cols = Math.min(tower ? 5 : 3, Math.max(1, Math.floor(width / 42)));
+    const rows = Math.min(tower ? 4 : 2, Math.max(1, Math.floor(depth / 32)));
+    const dx = width / cols, dy = depth / rows;
+    // A low parapet catches sunlight and casts its own shadow. Limit extra faces to major roofs.
+    if (tower && h >= 160) prism(r, h, h + 9, h, [st, seed, 5], false);
+    let pool = st === 4 && seed > 140 && width > 28 && depth > 23;
+    for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) {
+      const x = west + (i + .5) * dx, y = south + (j + .5) * dy;
+      const core = i === (cols >> 1) && j === (rows >> 1);
+      const choice = (seed + 3 * i + j * 7) % 11;
+      if (!core && choice < 4) continue;
+      const a = Math.min(dx * (core ? .32 : .31), core ? 24 : 16);
+      const b = Math.min(dy * (core ? .31 : .24), core ? 17 : 9);
+      if (!fits(x, y, a + 1.5, b + 1.5)) continue;
+      if (pool && (!core || cols * rows === 1) && a > 7 && b > 4) {
+        box(x, y, a, b, h, 5, 6);
+        pool = false;
+      } else if (core) {
+        const rise = tower ? 39 + seed % 4 * 12 : 27;
+        box(x, y, a, b, h, rise, 1);
+        if (tower && a > 7 && b > 5) {
+          const fanWidth = Math.min(6, a * .62), fanDepth = Math.min(3, b * .52);
+          if (a > 16) {
+            for (const side of [-1, 1]) box(x + side * a * .45, y, fanWidth, fanDepth, h + rise, 15, 2);
+          } else box(x, y, fanWidth, fanDepth, h + rise, 15, 2);
+        }
+      } else if (choice < 6) {
+        box(x, y, Math.min(6, a), Math.min(3, b), h, 21, 2);
+      } else if (choice < 9) {
+        box(x, y, a, b, h, 13, 3);
+      } else {
+        box(x, y, a, b, h, 7, 4);
+      }
     }
   }
   for (let i = 0; i < d.bh.length; i += 4) {
@@ -50,8 +134,29 @@ function city(d) {
       continue;
     }
     let mx = 0, my = 0; for (let k = 0; k < n; k++) { mx += r[2 * k] / n; my += r[2 * k + 1] / n; } const inset = s => r.map((t, k) => k % 2 ? my + (t - my) * s : mx + (t - mx) * s);
-    if ((st === 3 || st === 4) && h > 240 && n < 26) { const c = Math.round(h * (sd % 3 ? .82 : .64)); prism(r, 0, c, h, inf, true); prism(inset(.80), c, h, h, inf, true); prism(inset(.32), h, h + 55, h + 55, inf, true); }
-    else { prism(r, 0, h, h, inf, true); if (h > 90 && n < 26) prism(inset(.34), h, h + 32, h + 32, [2, sd], true); }
+    let upper = r, start = 0;
+    // Scaling a concave outline about a point outside its kernel can leave
+    // floating slabs. Keep those outlines intact and only fit roof furniture.
+    const canInset = () => {
+      for (let i = 0; i < r.length; i += 2) {
+        const j = (i + 2) % r.length;
+        if ((r[j] - r[i]) * (my - r[i + 1]) < (r[j + 1] - r[i + 1]) * (mx - r[i])) return false;
+      }
+      return true;
+    };
+    if ((st === 3 || st === 4) && h > 240 && n < 26 && canInset()) {
+      start = Math.round(h * (sd % 3 ? .80 : .64));
+      prism(r, 0, start, h, inf, true);
+      upper = inset(.74 + (sd % 5) * .036);
+      if (h > 640 && sd % 3 === 0) {
+        const step = Math.round(h * .87);
+        prism(upper, start, step, h, inf, true);
+        start = step;
+        upper = inset(.58);
+      }
+    }
+    prism(upper, start, h, h, inf, true);
+    roof(upper, h, st, sd);
   }
   const g = new BufferGeometry();
   g.setAttribute('aP', new BufferAttribute(new Int16Array(P), 2)); g.setAttribute('aH', new BufferAttribute(new Uint16Array(H), 2)); g.setAttribute('aN', new BufferAttribute(new Int8Array(N), 4));
@@ -83,7 +188,8 @@ export async function crear(canvas, src, tintUrl, matUrls = []) {
   const img = new Image(); img.src = tintUrl; await img.decode();
   const R = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', alpha: false }); R.outputColorSpace = LinearSRGBColorSpace; R.autoClear = false; R.info.autoReset = true;
   const tint = new Texture(img); tint.colorSpace = NoColorSpace; tint.minFilter = tint.magFilter = LinearFilter; tint.wrapS = tint.wrapT = ClampToEdgeWrapping; tint.generateMipmaps = false; tint.needsUpdate = true;
-  const SM = 3072, rt = new WebGLRenderTarget(SM, SM); rt.depthTexture = new DepthTexture(SM, SM, UnsignedIntType); rt.depthTexture.compareFunction = LessEqualCompare; rt.depthTexture.minFilter = rt.depthTexture.magFilter = LinearFilter;
+  // The smaller atlas covers much less ground. Keep its shadow buffer within the GPU limit.
+  const SM = Math.min(R.capabilities.maxTextureSize, globalThis.innerWidth < 640 ? 2048 : 3072), rt = new WebGLRenderTarget(SM, SM); rt.depthTexture = new DepthTexture(SM, SM, UnsignedIntType); rt.depthTexture.compareFunction = LessEqualCompare; rt.depthTexture.minFilter = rt.depthTexture.magFilter = LinearFilter;
   R.setRenderTarget(rt); R.clear(); R.setRenderTarget(null); // allocate the shadow map before its first use
   const blank = new DataArrayTexture(new Uint8Array(4).fill(128), 1, 1, 1); blank.needsUpdate = true;
   const U = { uC: { value: new Vector2() }, uT: { value: 0 }, uMpp: { value: 1 }, uNight: { value: 0 }, uHs: { value: 1 }, uShadowOn: { value: 0 }, uWet: { value: 0 }, uSun: { value: new Vector3() }, uSunCol: { value: new Vector3() }, uSky: { value: new Vector3() }, uGroundAmb: { value: new Vector3() }, uHaze: { value: new Vector3() }, uEye: { value: new Vector3() }, uTint: { value: tint }, uRect: { value: new Vector4(...src.rect) }, uShadow: { value: rt.depthTexture }, uShadowM: { value: new Matrix4() }, uVP: { value: new Matrix4() }, uR: { value: 1 }, uGrow: { value: 1 }, uTraffic: { value: 1 }, uMat: { value: blank }, uMatOn: { value: 0 }, uAvg: { value: Array.from({ length: 17 }, () => new Vector3(.2, .2, .2)) }, uCell: { value: CELLS.map(c => new Vector2(...c)) } };
@@ -123,8 +229,19 @@ export async function crear(canvas, src, tintUrl, matUrls = []) {
     const shadow = opt.sombras && mpp < 3.4 && (block.visible || trees); U.uShadowOn.value = shadow ? 1 : 0;
     if (shadow) { const s = Math.min(rad, 2600), L = U.uSun.value; tmp.copy(L).multiplyScalar(s * 2.2); sp.makeOrthographic(-s, s, s, -s, s * .2, s * 4.4); sv.lookAt(tmp, zero, new Vector3(0, 0, -1)).setPosition(tmp).invert(); U.uShadowM.value.multiplyMatrices(sp, sv);
       for (const m of [sea, land, curb, road]) m.visible = false; block.material = DC; wood.forEach(w => w.material = DT); R.setRenderTarget(rt); R.clear(); R.render(S, C); R.setRenderTarget(null); block.material = BM; wood.forEach(w => w.material = TM); for (const m of [sea, land, curb, road]) m.visible = true; }
-    R.clear(); R.render(S, C); return R.info.render;
+    // The small-scale road shader remains the flat/distant LOD. Only submit
+    // the close-up meshes in the colour pass, never into their own shadow map.
+    const detailed = opt.trafico && v.tilt > 0 && v.unit >= 1.6;
+    if (detailed) {
+      U.uTraffic.value = 0;
+      traffic ??= createTraffic(d, add, mat);
+      traffic.update(v, time, U.uVP.value);
+    }
+    R.clear(); R.render(S, C);
+    if (detailed) traffic.hide();
+    return R.info.render;
   }
   const tmp2 = new Vector2();
+  let traffic;
   return { pintar, listo: ready, opciones: opt, horas: Object.keys(HOURS), info: R.info, cerrar() { R.dispose(); rt.dispose(); R.forceContextLoss(); } };
 }
