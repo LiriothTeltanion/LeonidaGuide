@@ -71,6 +71,8 @@ Run `node tests/backup.browser.mjs` to check private JSON transfers between clea
 
 For a map example, try [Smooth Sand](https://kevincusnir.com/leonida#c:meditacion-002) or [the Watson Bay book exchange](https://kevincusnir.com/leonida/es#c:intercambio-001). The map links back to the entry. Visiting a reference pin leaves the activity checklist unchanged. The [meditation guide](https://www.powerpyx.com/gta-6-all-meditation-spot-locations/) explains how both characters count toward the total.
 
+Search the map by book title, street or landmark. Try **Dollface**, **Neptune Circle** or **lighthouse** to find [the same book box](https://kevincusnir.com/leonida#c:intercambio-004). The [seven stops](https://www.mapninja.io/grand-theft-auto-vi/guides/book-swap-locations) each have directions in English and Spanish. The [island guide](https://gtajim.com/locations/place/book-swap-003/) places the lighthouse on Vespucci Island. The [regional map](https://gtatown.com/locations/book-swap-5-goodnight-dollface-vice-beach-islands) labels that area Rialto Islands.
+
 ### Run locally
 
 Use a local HTTP server for consistent browser storage and asset loading. No API key or package installation is needed for the Pages edition.

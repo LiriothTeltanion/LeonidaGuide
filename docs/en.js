@@ -470,6 +470,8 @@ window.leonidaEnglish = {
       ' Rotate with Q and E. Change tilt with R and F.',
     ' a la vista · ': ' in view · ',
     ' · Selección fuera del filtro': ' · Selection outside filter',
+    ' punto · ': ' location · ',
+    ' visitado · ': ' visited · ',
     ' puntos · ': ' locations · ',
     ' visitados · ': ' visited · ',
     ' conseguidos': ' collected',
@@ -488,6 +490,22 @@ window.leonidaEnglish = {
     '☆ Guardar': '☆ Save',
     'Quitar de ruta': 'Remove from route',
     '＋ Ruta': '＋ Route',
+    'Busca la bandera de la casa blanca donde se cruzan Beaumont Avenue y Longship Drive. El buzón de libros está enfrente.':
+      'At Beaumont Avenue and Longship Drive, find the white house with a flag. Check the book box out front.',
+    'En Dolphin Drive, busca la casa azul. El estante con forma de tortuga está junto a la acera.':
+      'Stop by the blue house on Dolphin Drive. Check the turtle-shaped shelf near the curb.',
+    'Localiza la casa roja en el cruce de SW 3rd Avenue y SW 12th Avenue. Busca el pequeño tejado amarillo junto a la acera.':
+      'Find the red house where SW 3rd Avenue meets SW 12th Avenue. Look for a small yellow roof by the sidewalk.',
+    'El mapa agrupa Vespucci Island en Rialto Islands. En el cruce de Neptune Circle y Rialto Causeway, busca un faro en miniatura junto a la acera.':
+      'The map groups Vespucci Island under Rialto Islands. At Neptune Circle and Rialto Causeway, look for a miniature lighthouse by the sidewalk.',
+    'En Mamey Circle, al sur del barrio, busca una seta frente a la casa de color crema. Dentro está el libro.':
+      'On Mamey Circle in the south of the neighborhood, find the cream house. The mushroom out front holds the book.',
+    'Sigue Reservoir Street por la orilla suroeste del lago. Busca una pequeña barca entre dos árboles.':
+      'Follow Reservoir Street along the southwest shore of the lake. Look for a little boat between two trees.',
+    'En la esquina de Fortuna Street y Viola Street, busca la casa decorada para Halloween. Abre el ataúd que hay delante.':
+      'Stop at Fortuna Street and Viola Street. The coffin in front of the Halloween house doubles as a bookcase.',
+    'Las siete paradas · MapNinja': 'All seven stops · MapNinja',
+    'Libro, carta, lugar, distrito…': 'Book, card, place, district…',
     'Ficha relacionada': 'Related entry',
     'Guías y vídeos · ': 'Guides and videos · ',
     'Mi nota para este punto': 'My note for this location',
