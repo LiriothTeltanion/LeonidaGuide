@@ -45,6 +45,8 @@ On the [hosted guide](https://leonida-guide.kevincusnir.chatgpt.site/), open **B
 
 The 3D view zooms to 420× for a closer look at façades, roofs, shadows and passing vehicles. The flat view stops at 140×. Traffic is illustrative and can be switched off. Building details and vehicle positions are approximations. The map falls back to Canvas if WebGL is lost.
 
+On a slow connection, the flat map stays interactive while the 3D files load. If a script fails to download, the guide retries that file once, waiting for the connection to return if the browser is offline. The current search stays in place.
+
 **[Area videos](https://kevincusnir.com/leonida#paseos)** · **[Vídeos por zona](https://kevincusnir.com/leonida/es#paseos)** · [Original six destinations](images/tours-es.jpg)
 
 Explore 55 YouTube videos indexed across 86 areas. Each video runs at least 20 minutes. A visit to one place can be much shorter. Choose [long tours](https://kevincusnir.com/leonida#paseos:long) or [paseos largos](https://kevincusnir.com/leonida/es#paseos:long) to find 27 areas with a dedicated tour or a continuous chapter of at least 20 minutes. Select an area name to see its other qualifying tours.

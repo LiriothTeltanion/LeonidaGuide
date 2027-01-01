@@ -184,6 +184,73 @@ async function checkAtlas(browser, lang, width) {
   }
 }
 
+// Simulate a dropped 3D script without relying on any remote service. Successful
+// downloads are reused and a second failure must leave the classic map interactive.
+async function checkReconnect(browser, target, scenario) {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    reducedMotion: 'reduce',
+    serviceWorkers: 'block',
+  });
+  try {
+    const page = await context.newPage();
+    if (!(await page.evaluate(supportsWorld))) return;
+    const attempts = new Map([['mundo.js', 0], ['motor.js', 0]]);
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await context.route('**/*', (route) => {
+      const file = localFile(route.request());
+      if (!file) {
+        errors.push('Unexpected request outside the guide');
+        return route.abort();
+      }
+      const name = path.basename(file);
+      if (attempts.has(name)) {
+        attempts.set(name, attempts.get(name) + 1);
+        if (name === target && (scenario === 'missing' || attempts.get(name) === 1))
+          return route.abort('internetdisconnected');
+      }
+      return route.fulfill({ path: file });
+    });
+    if (scenario === 'reconnect') await context.setOffline(true);
+    const failed = page.waitForEvent('requestfailed', (request) => request.url().endsWith('/' + target));
+    await page.goto(origin + '/index.html#3d');
+    await failed;
+    const map = page.locator('#detail');
+    const search = map.getByRole('searchbox');
+    const count = map.locator('.count8');
+    const world = map.locator('canvas.world9');
+    await map.locator('.canvas8').waitFor();
+    await search.fill('Dollface');
+    await count.filter({ hasText: /^1 location · / }).waitFor();
+    const progress = () => page.evaluate(() => localStorage.getItem('leonida-public/v1'));
+    const before = await progress();
+    if (scenario === 'reconnect') {
+      assert.equal(attempts.get(target), 1);
+      await context.setOffline(false);
+    }
+    if (scenario === 'missing') {
+      // Cover two retry windows and several repaints without triggering another network attempt.
+      await page.waitForTimeout(2800);
+      await search.fill('Slinger');
+      await count.filter({ hasText: /^8 locations · / }).waitFor();
+      assert.equal(await world.count(), 0);
+      assert.equal(await map.locator('.pins9').count(), 0);
+    } else {
+      await world.waitFor({ timeout: 15000 });
+      assert.equal(await world.count(), 1);
+      assert.equal(await search.inputValue(), 'Dollface');
+      assert.match(await count.innerText(), /^1 location · /);
+    }
+    for (const [name, total] of attempts) assert.equal(total, name === target ? 2 : 1, name);
+    assert.equal(await progress(), before);
+    assert.deepEqual(errors, []);
+    console.log(target, scenario, 'passed');
+  } finally {
+    await context.close();
+  }
+}
+
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM_EXECUTABLE_PATH || undefined,
   args: [process.argv.includes('--disable-webgl') ? '--disable-webgl' : '--enable-gpu', '--mute-audio'],
@@ -191,6 +258,9 @@ const browser = await chromium.launch({
 try {
   await checkAtlas(browser, 'en', 1440);
   await checkAtlas(browser, 'es', 390);
+  await checkReconnect(browser, 'mundo.js', 'reconnect');
+  await checkReconnect(browser, 'motor.js', 'transient');
+  await checkReconnect(browser, 'motor.js', 'missing');
 } finally {
   await browser.close();
 }
