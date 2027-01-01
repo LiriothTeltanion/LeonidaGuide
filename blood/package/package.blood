@@ -2,5 +2,5 @@ Package {
     name: "leonida-atlas"
     version: "0.1.0"
     entry: "atlas.select"
-    ffi: Ffi { symbols: ["select_points"] }
+    ffi: Ffi { symbols: ["select_points", "nearest_pending"] }
 }

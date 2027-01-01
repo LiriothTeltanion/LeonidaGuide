@@ -19,3 +19,4 @@ jobs:
         env:
           LEONIDA_BUNDLE: docs/atlas-blood.js
       - run: node blood/tests/parity.mjs docs docs/atlas-blood.js
+      - run: node blood/tests/nearest.mjs docs docs/atlas-blood.js
