@@ -51,6 +51,13 @@ Sigue donde lo dejaste. Leonida une un diario de misiones con un mapa interactiv
 
 ## 🎮 Pruébala en un minuto
 
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="images/readme/concepts/journal-es-still.svg">
+    <img src="images/readme/concepts/journal-es.svg" width="100%" alt="Dos fichas ilustrativas de la misma misión mantienen una marca al cambiar de idioma.">
+  </picture>
+</p>
+
 1. Abre el [Prólogo](https://kevincusnir.com/leonida/es#m1). En **Ver objetivos**, marca la primera tarea.
 2. Elige **English**. Abre **View objectives** y verás la misma tarea marcada en inglés.
 3. Abre el [intercambio de libros](https://kevincusnir.com/leonida/es#c:intercambio-004) y pulsa **Mapa · Rialto Islands**. Visitar la caja y recoger el libro son acciones distintas.
@@ -74,6 +81,13 @@ La [lista en español](https://kevincusnir.com/leonida/es#m1) y el lector en ing
 Con el teclado, pulsa **Tab** dos veces desde el principio de la guía y elige **Buscar**. Escribe un título o un lugar, pulsa **Intro** para ir al primer resultado y **Esc** para volver a la búsqueda. Lo que escribes no aparece en la dirección de la página.
 
 ### Llevar el diario a otro navegador
+
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="images/readme/concepts/backup-es-still.svg">
+    <img src="images/readme/concepts/backup-es.svg" width="100%" alt="El navegador A exporta un archivo JSON que puede importar el B. Las notas permanecen privadas.">
+  </picture>
+</p>
 
 En el otro dispositivo, elige el archivo en **Importar una copia** y revisa las cantidades antes de guardar. **Confirmar combinación** conserva la versión más reciente de cada registro y une las dos rutas. Para sustituirlo todo, elige **Usar la copia completa** y confirma. **Recuperar copia anterior** deshace la última importación que cambió tu progreso. Repetir la misma importación conserva ese punto de recuperación.
 
@@ -100,6 +114,13 @@ En la [guía alojada](https://leonida-guide.kevincusnir.chatgpt.site/es.html), a
 </p>
 
 ## 🌆 El atlas
+
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="images/readme/concepts/map-layers-es-still.svg">
+    <img src="images/readme/concepts/map-layers-es.svg" width="100%" alt="Un mapa costero ficticio con edificios y una ruta de ejemplo; sin coordenadas reales o del juego.">
+  </picture>
+</p>
 
 De la bahía a un cruce de calles sin salir de la página. Este es el mapa real, ampliado con dos dedos:
 
