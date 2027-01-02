@@ -51,6 +51,15 @@ Sigue donde lo dejaste. Leonida une un diario de misiones con un mapa interactiv
 
 ## 🎮 Pruébala en un minuto
 
+<p align="center"><sub>Ilustración mecánica refinada, V2.</sub></p>
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="images/readme/concepts/v2/journal-es-still.svg">
+    <img src="images/readme/concepts/v2/journal-es.svg" width="100%" alt="Dos fichas ilustrativas de la misma misión mantienen una marca al cambiar de idioma. Versión V2 con relieve y demostración animada; ilustración conceptual.">
+  </picture>
+</p>
+<p align="center"><sub>Estudio anterior V1, conservado.</sub></p>
+
 <p align="center">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="images/readme/concepts/journal-es-still.svg">
@@ -81,6 +90,15 @@ La [lista en español](https://kevincusnir.com/leonida/es#m1) y el lector en ing
 Con el teclado, pulsa **Tab** dos veces desde el principio de la guía y elige **Buscar**. Escribe un título o un lugar, pulsa **Intro** para ir al primer resultado y **Esc** para volver a la búsqueda. Lo que escribes no aparece en la dirección de la página.
 
 ### Llevar el diario a otro navegador
+
+<p align="center"><sub>Ilustración mecánica refinada, V2.</sub></p>
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="images/readme/concepts/v2/backup-es-still.svg">
+    <img src="images/readme/concepts/v2/backup-es.svg" width="100%" alt="El navegador A exporta un archivo JSON que puede importar el B. Las notas permanecen privadas. Versión V2 con relieve y demostración animada; ilustración conceptual.">
+  </picture>
+</p>
+<p align="center"><sub>Estudio anterior V1, conservado.</sub></p>
 
 <p align="center">
   <picture>
@@ -114,6 +132,15 @@ En la [guía alojada](https://leonida-guide.kevincusnir.chatgpt.site/es.html), a
 </p>
 
 ## 🌆 El atlas
+
+<p align="center"><sub>Ilustración mecánica refinada, V2.</sub></p>
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="images/readme/concepts/v2/map-layers-es-still.svg">
+    <img src="images/readme/concepts/v2/map-layers-es.svg" width="100%" alt="Un mapa costero ficticio con edificios y una ruta de ejemplo; sin coordenadas reales o del juego. Versión V2 con relieve y demostración animada; ilustración conceptual.">
+  </picture>
+</p>
+<p align="center"><sub>Estudio anterior V1, conservado.</sub></p>
 
 <p align="center">
   <picture>
