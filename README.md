@@ -51,6 +51,15 @@ Pick up where you left off. Leonida pairs a mission journal with an interactive 
 
 ## 🎮 Try it in a minute
 
+<p align="center"><sub>Ilustración mecánica refinada, V2.</sub></p>
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="images/readme/concepts/v2/journal-still.svg">
+    <img src="images/readme/concepts/v2/journal.svg" width="100%" alt="Illustrative mission cards share the same checked objective between English and Spanish. No game saves are shown. Versión V2 con relieve y demostración animada; ilustración conceptual.">
+  </picture>
+</p>
+<p align="center"><sub>Estudio anterior V1, conservado.</sub></p>
+
 <p align="center">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="images/readme/concepts/journal-still.svg">
@@ -81,6 +90,15 @@ The [Spanish checklist](https://kevincusnir.com/leonida/es#m1) and the English r
 With a keyboard, press **Tab** twice from the top of the guide and choose **Search**. Type a title or a landmark, press **Enter** to jump to the first match and **Esc** to return to your search. The query stays out of the URL.
 
 ### Move a journal between browsers
+
+<p align="center"><sub>Ilustración mecánica refinada, V2.</sub></p>
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="images/readme/concepts/v2/backup-still.svg">
+    <img src="images/readme/concepts/v2/backup.svg" width="100%" alt="Browser A exports a JSON file and browser B receives it. Local notes stay private. Versión V2 con relieve y demostración animada; ilustración conceptual.">
+  </picture>
+</p>
+<p align="center"><sub>Estudio anterior V1, conservado.</sub></p>
 
 <p align="center">
   <picture>
@@ -114,6 +132,15 @@ On the [hosted guide](https://leonida-guide.kevincusnir.chatgpt.site/), open **B
 </p>
 
 ## 🌆 The atlas
+
+<p align="center"><sub>Ilustración mecánica refinada, V2.</sub></p>
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="images/readme/concepts/v2/map-layers-still.svg">
+    <img src="images/readme/concepts/v2/map-layers.svg" width="100%" alt="A fictional coastal map grid with buildings and a moving sample route. No actual game or real-world pin coordinates. Versión V2 con relieve y demostración animada; ilustración conceptual.">
+  </picture>
+</p>
+<p align="center"><sub>Estudio anterior V1, conservado.</sub></p>
 
 <p align="center">
   <picture>
