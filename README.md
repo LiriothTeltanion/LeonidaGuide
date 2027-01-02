@@ -51,6 +51,13 @@ Pick up where you left off. Leonida pairs a mission journal with an interactive 
 
 ## 🎮 Try it in a minute
 
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="images/readme/concepts/journal-still.svg">
+    <img src="images/readme/concepts/journal.svg" width="100%" alt="Illustrative mission cards share the same checked objective between English and Spanish. No game saves are shown.">
+  </picture>
+</p>
+
 1. Open [Prologue](https://kevincusnir.com/leonida#m1). Under **View objectives**, check the first task.
 2. Choose **Español**. Open **Ver objetivos** to see the same task checked in Spanish.
 3. Open the [book exchange](https://kevincusnir.com/leonida#c:intercambio-004) and select **Map · Rialto Islands**. Visiting the box and collecting the book are separate actions.
@@ -74,6 +81,13 @@ The [Spanish checklist](https://kevincusnir.com/leonida/es#m1) and the English r
 With a keyboard, press **Tab** twice from the top of the guide and choose **Search**. Type a title or a landmark, press **Enter** to jump to the first match and **Esc** to return to your search. The query stays out of the URL.
 
 ### Move a journal between browsers
+
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="images/readme/concepts/backup-still.svg">
+    <img src="images/readme/concepts/backup.svg" width="100%" alt="Browser A exports a JSON file and browser B receives it. Local notes stay private.">
+  </picture>
+</p>
 
 On the other device, choose the file under **Import a backup**. Review the counts before saving. **Confirm merge** keeps the newest version of each record and combines both routes. To replace everything instead, select **Use entire backup** and confirm. **Restore previous backup** lets you undo the last import that changed your progress. Repeating the same import preserves that recovery point.
 
@@ -100,6 +114,13 @@ On the [hosted guide](https://leonida-guide.kevincusnir.chatgpt.site/), open **B
 </p>
 
 ## 🌆 The atlas
+
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="images/readme/concepts/map-layers-still.svg">
+    <img src="images/readme/concepts/map-layers.svg" width="100%" alt="A fictional coastal map grid with buildings and a moving sample route. No actual game or real-world pin coordinates.">
+  </picture>
+</p>
 
 From the bay to a single crossroads without leaving the page. This is the real map, zoomed with two fingers:
 
